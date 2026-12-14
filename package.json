@@ -2,7 +2,6 @@
   "name": "brows3",
   "version": "0.7.1",
   "private": true,
-  "packageManager": "pnpm@12.29.0",
   "keywords": [
     "s3",
     "amazon-s3",
