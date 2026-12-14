@@ -541,10 +541,7 @@ pub async fn list_objects(
 
             // Exclude folder markers (zero-byte objects ending with '/') ONLY if we are using a delimiter (structured view).
             // In recursive view (no delimiter), we want ALL markers so they can be managed/deleted.
-            if !delimiter_str.is_empty() && key.ends_with('/') && size == 0 {
-                return false;
-            }
-            true
+            !(!delimiter_str.is_empty() && key.ends_with('/') && size == 0)
         })
         .map(|obj| S3Object {
             key: obj.key().unwrap_or_default().to_string(),

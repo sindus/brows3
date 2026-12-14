@@ -274,7 +274,7 @@ where
         match result {
             Ok(()) => {
                 if source.sha256.as_ref().is_some_and(|digest| {
-                    format!("{:x}", hasher.clone().finalize()) != digest.to_ascii_lowercase()
+                    hex::encode(hasher.clone().finalize()) != digest.to_ascii_lowercase()
                 }) {
                     return Err(AppError::ConfigError(
                         "SHA-256 mismatch. Nothing was uploaded.".into(),
@@ -357,7 +357,7 @@ mod tests {
         let (result, requests) = download(
             vec![first, second],
             10,
-            Some(format!("{:x}", Sha256::digest(b"helloworld"))),
+            Some(hex::encode(Sha256::digest(b"helloworld"))),
         )
         .await;
         assert_eq!(result.unwrap(), b"helloworld");

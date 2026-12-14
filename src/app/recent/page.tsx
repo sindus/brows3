@@ -71,10 +71,14 @@ export default function RecentPage() {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <HistoryIcon color="primary" sx={{ fontSize: 40 }} />
           <Box>
-            <Typography variant="h4" fontWeight={700}>
+            <Typography variant="h4" sx={{
+              fontWeight: 700
+            }}>
               Recent
             </Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{
+              color: "text.secondary"
+            }}>
               Recently accessed files and folders
             </Typography>
           </Box>
@@ -95,10 +99,14 @@ export default function RecentPage() {
       {visibleRecentItems.length === 0 ? (
         <Paper sx={{ p: 6, textAlign: 'center' }}>
           <HistoryIcon sx={{ fontSize: 60, color: 'text.disabled', mb: 2 }} />
-          <Typography variant="h6" color="text.secondary" gutterBottom>
+          <Typography variant="h6" gutterBottom sx={{
+            color: "text.secondary"
+          }}>
             No recent items
           </Typography>
-          <Typography variant="body2" color="text.disabled">
+          <Typography variant="body2" sx={{
+            color: "text.disabled"
+          }}>
             Files and folders you access will appear here
           </Typography>
         </Paper>
@@ -110,7 +118,12 @@ export default function RecentPage() {
                 key={`${item.bucket}-${item.key}-${index}`}
                 disablePadding
                 secondaryAction={
-                  <Typography variant="caption" color="text.secondary" sx={{ mr: 1 }}>
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      color: "text.secondary",
+                      mr: 1
+                    }}>
                     {formatTime(item.timestamp || 0)}
                   </Typography>
                 }
@@ -126,13 +139,15 @@ export default function RecentPage() {
                   <ListItemText
                     primary={item.name}
                     secondary={`${item.bucket} / ${item.key}`}
-                    primaryTypographyProps={{ fontWeight: 500 }}
-                    secondaryTypographyProps={{ 
-                      noWrap: true, 
-                      sx: { maxWidth: 400 },
-                      title: `${item.bucket}/${item.key}`,
-                    }}
-                  />
+                    slotProps={{
+                      primary: { sx: { fontWeight: 500 } },
+
+                      secondary: { 
+                        noWrap: true, 
+                        sx: { maxWidth: 400 },
+                        title: `${item.bucket}/${item.key}`,
+                      }
+                    }} />
                 </ListItemButton>
               </ListItem>
             ))}

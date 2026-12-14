@@ -244,37 +244,6 @@ export default function PathBar() {
           </Box>
         );
       }}
-      ListboxProps={{
-        sx: { maxHeight: 300 },
-      }}
-      PaperComponent={({ children, ...paperProps }) => (
-        recentPaths.length > 0 ? (
-          <Paper {...paperProps} elevation={4} sx={{ mt: 0.5 }}>
-            {children}
-            <Typography
-              variant="caption"
-              onMouseDown={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                clearHistory(activeProfileId || undefined);
-                setIsOpen(false);
-              }}
-              sx={{
-                display: 'block',
-                textAlign: 'center',
-                py: 0.75,
-                color: 'text.secondary',
-                cursor: 'pointer',
-                borderTop: '1px solid',
-                borderColor: 'divider',
-                '&:hover': { color: 'text.primary', bgcolor: 'action.hover' },
-              }}
-            >
-              Clear history
-            </Typography>
-          </Paper>
-        ) : null
-      )}
       renderInput={(params) => {
         return (
           <TextField
@@ -285,8 +254,8 @@ export default function PathBar() {
             }}
             onBlur={(e) => {
               setIsFocused(false);
-              params.inputProps.onBlur?.(
-                e as Parameters<NonNullable<typeof params.inputProps.onBlur>>[0]
+              params.slotProps.htmlInput.onBlur?.(
+                e as Parameters<NonNullable<typeof params.slotProps.htmlInput.onBlur>>[0]
               );
             }}
             inputRef={inputRef}
@@ -307,36 +276,75 @@ export default function PathBar() {
                 pr: 2 // Extra padding so text doesn't hit the Go button
               }
             }}
-            InputProps={{
-              ...params.InputProps,
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon color="action" fontSize="small" />
-                </InputAdornment>
-              ),
-              endAdornment: (
-                <Box sx={{ display: 'flex', alignItems: 'center', mr: -0.5 }}>
-                  {params.InputProps.endAdornment}
-                  <Divider orientation="vertical" flexItem sx={{ height: 16, mx: 0.5, my: 'auto' }} />
-                  <InputAdornment position="end">
-                    <Tooltip title="Go to path" placement="top">
-                      <IconButton 
-                        size="small" 
-                        onClick={() => handleNavigate(inputValue)}
-                        sx={{ 
-                          color: 'primary.main',
-                          '&:hover': { bgcolor: 'primary.alpha10' }
-                        }}
-                      >
-                        <GoIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
+            slotProps={{
+              ...params.slotProps,
+
+              input: {
+                ...params.slotProps.input,
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon color="action" fontSize="small" />
                   </InputAdornment>
-                </Box>
-              )
+                ),
+                endAdornment: (
+                  <Box sx={{ display: 'flex', alignItems: 'center', mr: -0.5 }}>
+                    {params.slotProps.input.endAdornment}
+                    <Divider orientation="vertical" flexItem sx={{ height: 16, mx: 0.5, my: 'auto' }} />
+                    <InputAdornment position="end">
+                      <Tooltip title="Go to path" placement="top">
+                        <IconButton 
+                          size="small" 
+                          onClick={() => handleNavigate(inputValue)}
+                          sx={{ 
+                            color: 'primary.main',
+                            '&:hover': { bgcolor: 'primary.alpha10' }
+                          }}
+                        >
+                          <GoIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    </InputAdornment>
+                  </Box>
+                )
+              }
             }}
           />
         );
+      }}
+      slots={{
+        paper: ({ children, ...paperProps }) => (
+          recentPaths.length > 0 ? (
+            <Paper {...paperProps} elevation={4} sx={{ mt: 0.5 }}>
+              {children}
+              <Typography
+                variant="caption"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  clearHistory(activeProfileId || undefined);
+                  setIsOpen(false);
+                }}
+                sx={{
+                  display: 'block',
+                  textAlign: 'center',
+                  py: 0.75,
+                  color: 'text.secondary',
+                  cursor: 'pointer',
+                  borderTop: '1px solid',
+                  borderColor: 'divider',
+                  '&:hover': { color: 'text.primary', bgcolor: 'action.hover' },
+                }}
+              >
+                Clear history
+              </Typography>
+            </Paper>
+          ) : null
+        )
+      }}
+      slotProps={{
+        listbox: {
+          sx: { maxHeight: 300 },
+        }
       }}
     />
   );

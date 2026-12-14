@@ -3,7 +3,6 @@
 import React from 'react';
 import {
   Dialog,
-  DialogProps,
   DialogTitle,
   DialogContent,
   DialogActions,
@@ -14,6 +13,7 @@ import {
   Theme,
   alpha,
   useTheme,
+  type PaperProps,
 } from '@mui/material';
 import { Close as CloseIcon } from '@mui/icons-material';
 
@@ -27,7 +27,7 @@ export interface BaseDialogProps {
   maxWidth?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | false;
   fullWidth?: boolean;
   sx?: SxProps<Theme>;
-  PaperProps?: DialogProps['PaperProps'];
+  PaperProps?: Partial<PaperProps>;
 }
 
 export const BaseDialog: React.FC<BaseDialogProps> = ({
@@ -51,23 +51,6 @@ export const BaseDialog: React.FC<BaseDialogProps> = ({
       onClose={closeDisabled ? undefined : onClose}
       maxWidth={maxWidth}
       fullWidth={fullWidth}
-      TransitionProps={{ unmountOnExit: true }}
-      PaperProps={{
-        ...PaperProps,
-        sx: {
-          borderRadius: 1,
-          backgroundImage: 'none',
-          bgcolor: isDark ? alpha(theme.palette.background.paper, 0.8) : '#fff',
-          backdropFilter: 'blur(12px)',
-          border: '1px solid',
-          borderColor: isDark ? alpha('#fff', 0.1) : alpha('#000', 0.1),
-          boxShadow: isDark 
-            ? '0 24px 48px -12px rgba(0, 0, 0, 0.5)' 
-            : '0 24px 48px -12px rgba(0, 0, 0, 0.1)',
-          overflow: 'hidden',
-          ...PaperProps?.sx,
-        },
-      }}
       sx={{
         '& .MuiBackdrop-root': {
           bgcolor: isDark ? alpha('#000', 0.7) : alpha('#000', 0.4),
@@ -75,7 +58,26 @@ export const BaseDialog: React.FC<BaseDialogProps> = ({
         },
         ...sx,
       }}
-    >
+      slotProps={{
+        transition: { unmountOnExit: true },
+
+        paper: {
+          ...PaperProps,
+          sx: {
+            borderRadius: 1,
+            backgroundImage: 'none',
+            bgcolor: isDark ? alpha(theme.palette.background.paper, 0.8) : '#fff',
+            backdropFilter: 'blur(12px)',
+            border: '1px solid',
+            borderColor: isDark ? alpha('#fff', 0.1) : alpha('#000', 0.1),
+            boxShadow: isDark 
+              ? '0 24px 48px -12px rgba(0, 0, 0, 0.5)' 
+              : '0 24px 48px -12px rgba(0, 0, 0, 0.1)',
+            overflow: 'hidden',
+            ...PaperProps?.sx,
+          },
+        }
+      }}>
       <Box sx={{ position: 'relative' }}>
         <DialogTitle component="div" sx={{ 
           m: 0, 

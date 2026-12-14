@@ -281,215 +281,230 @@ export default function ObjectPreviewDialog({
     />;
   }
 
-  return (<>
-    <BaseDialog 
-      open={open} 
-      onClose={handleClose} 
-      closeDisabled={isSaving}
-      title={
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Typography variant="h4" sx={{ 
-            fontSize: '1.1rem', 
-            fontWeight: 800,
-            maxWidth: { xs: 200, sm: 400, md: 600 },
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap'
-          }}>
-            {filename}
-          </Typography>
-          {ext && (
-            <Box sx={{ 
-              bgcolor: alpha(theme.palette.primary.main, 0.1), 
-              color: theme.palette.primary.main,
-              px: 1, 
-              py: 0.2, 
-              borderRadius: 1,
-              fontSize: '0.7rem',
+  return (
+    <>
+      <BaseDialog 
+        open={open} 
+        onClose={handleClose} 
+        closeDisabled={isSaving}
+        title={
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Typography variant="h4" sx={{ 
+              fontSize: '1.1rem', 
               fontWeight: 800,
-              textTransform: 'uppercase',
-              border: '1px solid',
-              borderColor: alpha(theme.palette.primary.main, 0.2)
+              maxWidth: { xs: 200, sm: 400, md: 600 },
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap'
             }}>
-              {ext}
+              {filename}
+            </Typography>
+            {ext && (
+              <Box sx={{ 
+                bgcolor: alpha(theme.palette.primary.main, 0.1), 
+                color: theme.palette.primary.main,
+                px: 1, 
+                py: 0.2, 
+                borderRadius: 1,
+                fontSize: '0.7rem',
+                fontWeight: 800,
+                textTransform: 'uppercase',
+                border: '1px solid',
+                borderColor: alpha(theme.palette.primary.main, 0.2)
+              }}>
+                {ext}
+              </Box>
+            )}
+          </Box>
+        }
+        maxWidth="lg"
+        fullWidth
+        PaperProps={{ sx: { height: '80vh', maxHeight: '1000px' } }}
+        actions={
+          isText ? (
+            <Box sx={{ display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Box sx={{ display: 'flex', gap: 1 }}>
+                <Button 
+                  startIcon={<CopyIcon />} 
+                  onClick={handleCopyContent} 
+                  size="small"
+                  sx={{ color: theme.palette.text.secondary, fontWeight: 600 }}
+                >
+                  Copy
+                </Button>
+              </Box>
+              
+              <Box sx={{ display: 'flex', gap: 1.5 }}>
+                {!isEditing ? (
+                  <Button 
+                    startIcon={<EditIcon />} 
+                    onClick={() => setIsEditing(true)} 
+                    variant="contained" 
+                    size="small"
+                  >
+                    Edit File
+                  </Button>
+                ) : (
+                  <>
+                    <Button 
+                      disabled={isSaving}
+                      onClick={() => { if (hasChanges) setDiscardAction('cancel'); else { setIsEditing(false); setEditedContent(content); } }}
+                      sx={{ color: theme.palette.text.secondary, fontWeight: 600 }}
+                    >
+                      Cancel
+                    </Button>
+                    <Button 
+                      startIcon={<SaveIcon />} 
+                      onClick={handleSave} 
+                      variant="contained" 
+                      disabled={isSaving || !hasChanges || !textIdentity?.etag}
+                      sx={{
+                        // Visual feedback: dim when no changes
+                        opacity: !hasChanges ? 0.6 : 1,
+                      }}
+                    >
+                      {isSaving ? 'Saving...' : 'Save Changes'}
+                    </Button>
+                  </>
+                )}
+              </Box>
+            </Box>
+          ) : null
+        }
+      >
+        <Box ref={previewRoot} tabIndex={-1} sx={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', borderRadius: 1, outline: 'none' }} onKeyDown={event => {
+          if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.repeat || navBlocked) return;
+          if ((event.target as HTMLElement).closest('input,textarea,[contenteditable="true"],video,audio,embed,.monaco-editor')) return;
+          if (event.key === 'ArrowLeft' && navigation?.onPrevious) { event.preventDefault(); event.stopPropagation(); navigation.onPrevious(); }
+          if (event.key === 'ArrowRight' && navigation?.onNext) { event.preventDefault(); event.stopPropagation(); navigation.onNext(); }
+          if (event.key === ' ' && onToggleSelect && !(event.target as HTMLElement).closest('button')) { event.preventDefault(); event.stopPropagation(); onToggleSelect(); }
+        }}>
+          {(navigation || onToggleSelect) && <Box role="group" aria-label="Preview controls" sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', pb: 1.5 }}>
+            {onToggleSelect && <Button size="small" variant="outlined" aria-label="Select file" aria-pressed={isSelected} onClick={onToggleSelect} sx={{ borderRadius: '999px', color: 'text.primary', bgcolor: isSelected ? 'action.selected' : 'transparent' }}>{isSelected ? 'Selected' : 'Select'}</Button>}
+            {navigation && (navigation.total > 1 || navigation.onNext) && <>
+              <Button size="small" sx={{ borderRadius: '999px', color: 'text.primary' }} aria-label="Previous file" disabled={navBlocked || !navigation.onPrevious} onClick={navigation.onPrevious}>Previous</Button>
+              <Typography variant="caption" aria-label="Preview position">{navigation.index + 1} / {navigation.total}</Typography>
+              <Button size="small" sx={{ borderRadius: '999px', color: 'text.primary' }} aria-label="Next file" disabled={navBlocked || !navigation.onNext} onClick={navigation.onNext}>Next</Button>
+            </>}
+            {isEditing && <Typography variant="caption" sx={{
+              color: "text.secondary"
+            }}>Finish editing before navigating.</Typography>}
+          </Box>}
+          {(navigation?.busy || navigation?.error) && <Typography role="status" variant="body2" sx={{ mb: 1 }}>{navigation.busy ? 'Looking for the next previewable file...' : navigation.error}</Typography>}
+          {isLoading && (
+            <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+              <CircularProgress size={40} thickness={4} />
+              <Typography
+                variant="body2"
+                sx={{
+                  color: "text.secondary",
+                  fontWeight: 600
+                }}>Fetching content...</Typography>
+            </Box>
+          )}
+
+          {error && (
+            <Box sx={{ p: 4 }}>
+              <Alert severity="error" variant="filled" sx={{ borderRadius: 2 }}>{error}</Alert>
+            </Box>
+          )}
+
+          {!isLoading && isText && textIdentity && !textIdentity.etag && (
+            <Alert severity="warning">This provider did not return an ETag. Download or copy the text to edit it safely.</Alert>
+          )}
+
+          {!isLoading && (!error || textIdentity) && (
+            <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+              {/* Video Preview */}
+              {isVideoFile && presignedUrl && (
+                <Box sx={{ flex: 1, bgcolor: 'black', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                   <video 
+                      controls 
+                      src={presignedUrl} 
+                      style={{ width: '100%', height: '100%', maxHeight: 'calc(80vh - 120px)' }}
+                   >
+                      Your browser does not support the video tag.
+                   </video>
+                </Box>
+              )}
+
+              {/* Audio Preview */}
+              {isAudioFile && presignedUrl && (
+                <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', p: 4 }}>
+                  <audio controls src={presignedUrl} style={{ width: 'min(100%, 720px)' }}>
+                    Your browser does not support the audio tag.
+                  </audio>
+                </Box>
+              )}
+
+              {/* PDF Preview */}
+              {isPdfFile && presignedUrl && (
+                   <Box sx={{ flex: 1, width: '100%', position: 'relative' }}>
+                      {isPdfLoading && (
+                          <Box sx={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', bgcolor: theme.palette.background.default, zIndex: 1, gap: 2 }}>
+                              <CircularProgress size={32} />
+                              <Typography variant="caption" sx={{
+                                color: "text.secondary"
+                              }}>Loading PDF...</Typography>
+                          </Box>
+                      )}
+                      <embed 
+                          src={`${presignedUrl}#toolbar=0&navpanes=0&view=FitH`} 
+                          title={filename}
+                          width="100%" 
+                          height="100%" 
+                          type="application/pdf"
+                          style={{ border: 'none' }} 
+                          onLoad={() => setIsPdfLoading(false)}
+                      />
+                   </Box>
+              )}
+
+              {/* Monaco Editor (Text) */}
+              {isText && (
+                 <Box sx={{ flex: 1, border: '1px solid', borderColor: 'divider', borderRadius: 0.5, overflow: 'hidden' }}>
+                   <Editor 
+                      height="100%"
+                      defaultLanguage={getEditorLanguage(filename, contentType)}
+                      value={editedContent}
+                      options={{ 
+                          readOnly: !isEditing || isSaving,
+                          minimap: { enabled: true },
+                          scrollBeyondLastLine: false,
+                          fontSize: 14,
+                          wordWrap: 'on',
+                          automaticLayout: true,
+                          fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
+                          padding: { top: 16, bottom: 16 }
+                      }}
+                      theme={theme.palette.mode === 'dark' ? 'vs-dark' : 'light'}
+                      onChange={(val) => setEditedContent(val || '')}
+                      loading={<CircularProgress size={32} />}
+                   />
+                 </Box>
+              )}
+
+              {!isImageFile && !isVideoFile && !isAudioFile && !isPdfFile && !isText && (
+                <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', p: 4 }}>
+                  <Typography
+                    variant="body1"
+                    sx={{
+                      color: "text.secondary",
+                      fontWeight: 500
+                    }}>
+                    Preview not available for this file type
+                  </Typography>
+                </Box>
+              )}
             </Box>
           )}
         </Box>
-      }
-      maxWidth="lg"
-      fullWidth
-      PaperProps={{ sx: { height: '80vh', maxHeight: '1000px' } }}
-      actions={
-        isText ? (
-          <Box sx={{ display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Box sx={{ display: 'flex', gap: 1 }}>
-              <Button 
-                startIcon={<CopyIcon />} 
-                onClick={handleCopyContent} 
-                size="small"
-                sx={{ color: theme.palette.text.secondary, fontWeight: 600 }}
-              >
-                Copy
-              </Button>
-            </Box>
-            
-            <Box sx={{ display: 'flex', gap: 1.5 }}>
-              {!isEditing ? (
-                <Button 
-                  startIcon={<EditIcon />} 
-                  onClick={() => setIsEditing(true)} 
-                  variant="contained" 
-                  size="small"
-                >
-                  Edit File
-                </Button>
-              ) : (
-                <>
-                  <Button 
-                    disabled={isSaving}
-                    onClick={() => { if (hasChanges) setDiscardAction('cancel'); else { setIsEditing(false); setEditedContent(content); } }}
-                    sx={{ color: theme.palette.text.secondary, fontWeight: 600 }}
-                  >
-                    Cancel
-                  </Button>
-                  <Button 
-                    startIcon={<SaveIcon />} 
-                    onClick={handleSave} 
-                    variant="contained" 
-                    disabled={isSaving || !hasChanges || !textIdentity?.etag}
-                    sx={{
-                      // Visual feedback: dim when no changes
-                      opacity: !hasChanges ? 0.6 : 1,
-                    }}
-                  >
-                    {isSaving ? 'Saving...' : 'Save Changes'}
-                  </Button>
-                </>
-              )}
-            </Box>
-          </Box>
-        ) : null
-      }
-    >
-      <Box ref={previewRoot} tabIndex={-1} sx={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', borderRadius: 1, outline: 'none' }} onKeyDown={event => {
-        if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.repeat || navBlocked) return;
-        if ((event.target as HTMLElement).closest('input,textarea,[contenteditable="true"],video,audio,embed,.monaco-editor')) return;
-        if (event.key === 'ArrowLeft' && navigation?.onPrevious) { event.preventDefault(); event.stopPropagation(); navigation.onPrevious(); }
-        if (event.key === 'ArrowRight' && navigation?.onNext) { event.preventDefault(); event.stopPropagation(); navigation.onNext(); }
-        if (event.key === ' ' && onToggleSelect && !(event.target as HTMLElement).closest('button')) { event.preventDefault(); event.stopPropagation(); onToggleSelect(); }
-      }}>
-        {(navigation || onToggleSelect) && <Box role="group" aria-label="Preview controls" sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', pb: 1.5 }}>
-          {onToggleSelect && <Button size="small" variant="outlined" aria-label="Select file" aria-pressed={isSelected} onClick={onToggleSelect} sx={{ borderRadius: '999px', color: 'text.primary', bgcolor: isSelected ? 'action.selected' : 'transparent' }}>{isSelected ? 'Selected' : 'Select'}</Button>}
-          {navigation && (navigation.total > 1 || navigation.onNext) && <>
-            <Button size="small" sx={{ borderRadius: '999px', color: 'text.primary' }} aria-label="Previous file" disabled={navBlocked || !navigation.onPrevious} onClick={navigation.onPrevious}>Previous</Button>
-            <Typography variant="caption" aria-label="Preview position">{navigation.index + 1} / {navigation.total}</Typography>
-            <Button size="small" sx={{ borderRadius: '999px', color: 'text.primary' }} aria-label="Next file" disabled={navBlocked || !navigation.onNext} onClick={navigation.onNext}>Next</Button>
-          </>}
-          {isEditing && <Typography variant="caption" color="text.secondary">Finish editing before navigating.</Typography>}
-        </Box>}
-        {(navigation?.busy || navigation?.error) && <Typography role="status" variant="body2" sx={{ mb: 1 }}>{navigation.busy ? 'Looking for the next previewable file...' : navigation.error}</Typography>}
-        {isLoading && (
-          <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-            <CircularProgress size={40} thickness={4} />
-            <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>Fetching content...</Typography>
-          </Box>
-        )}
-
-        {error && (
-          <Box sx={{ p: 4 }}>
-            <Alert severity="error" variant="filled" sx={{ borderRadius: 2 }}>{error}</Alert>
-          </Box>
-        )}
-
-        {!isLoading && isText && textIdentity && !textIdentity.etag && (
-          <Alert severity="warning">This provider did not return an ETag. Download or copy the text to edit it safely.</Alert>
-        )}
-
-        {!isLoading && (!error || textIdentity) && (
-          <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-            {/* Video Preview */}
-            {isVideoFile && presignedUrl && (
-              <Box sx={{ flex: 1, bgcolor: 'black', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                 <video 
-                    controls 
-                    src={presignedUrl} 
-                    style={{ width: '100%', height: '100%', maxHeight: 'calc(80vh - 120px)' }}
-                 >
-                    Your browser does not support the video tag.
-                 </video>
-              </Box>
-            )}
-
-            {/* Audio Preview */}
-            {isAudioFile && presignedUrl && (
-              <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', p: 4 }}>
-                <audio controls src={presignedUrl} style={{ width: 'min(100%, 720px)' }}>
-                  Your browser does not support the audio tag.
-                </audio>
-              </Box>
-            )}
-
-            {/* PDF Preview */}
-            {isPdfFile && presignedUrl && (
-                 <Box sx={{ flex: 1, width: '100%', position: 'relative' }}>
-                    {isPdfLoading && (
-                        <Box sx={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', bgcolor: theme.palette.background.default, zIndex: 1, gap: 2 }}>
-                            <CircularProgress size={32} />
-                            <Typography variant="caption" color="text.secondary">Loading PDF...</Typography>
-                        </Box>
-                    )}
-                    <embed 
-                        src={`${presignedUrl}#toolbar=0&navpanes=0&view=FitH`} 
-                        title={filename}
-                        width="100%" 
-                        height="100%" 
-                        type="application/pdf"
-                        style={{ border: 'none' }} 
-                        onLoad={() => setIsPdfLoading(false)}
-                    />
-                 </Box>
-            )}
-
-            {/* Monaco Editor (Text) */}
-            {isText && (
-               <Box sx={{ flex: 1, border: '1px solid', borderColor: 'divider', borderRadius: 0.5, overflow: 'hidden' }}>
-                 <Editor 
-                    height="100%"
-                    defaultLanguage={getEditorLanguage(filename, contentType)}
-                    value={editedContent}
-                    options={{ 
-                        readOnly: !isEditing || isSaving,
-                        minimap: { enabled: true },
-                        scrollBeyondLastLine: false,
-                        fontSize: 14,
-                        wordWrap: 'on',
-                        automaticLayout: true,
-                        fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
-                        padding: { top: 16, bottom: 16 }
-                    }}
-                    theme={theme.palette.mode === 'dark' ? 'vs-dark' : 'light'}
-                    onChange={(val) => setEditedContent(val || '')}
-                    loading={<CircularProgress size={32} />}
-                 />
-               </Box>
-            )}
-
-            {!isImageFile && !isVideoFile && !isAudioFile && !isPdfFile && !isText && (
-              <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', p: 4 }}>
-                <Typography color="text.secondary" variant="body1" sx={{ fontWeight: 500 }}>
-                  Preview not available for this file type
-                </Typography>
-              </Box>
-            )}
-          </Box>
-        )}
-      </Box>
-    </BaseDialog>
-    <ConfirmDialog open={!!discardAction} title="Discard unsaved changes?" message="Your edits have not been saved. Discard them or keep editing." confirmLabel="Discard changes" cancelLabel="Keep editing" isDestructive onClose={() => setDiscardAction(null)} onConfirm={() => {
-      const action = discardAction; setDiscardAction(null);
-      if (action === 'close') closePreview();
-      else { setIsEditing(false); setEditedContent(content); }
-    }} />
+      </BaseDialog>
+      <ConfirmDialog open={!!discardAction} title="Discard unsaved changes?" message="Your edits have not been saved. Discard them or keep editing." confirmLabel="Discard changes" cancelLabel="Keep editing" isDestructive onClose={() => setDiscardAction(null)} onConfirm={() => {
+        const action = discardAction; setDiscardAction(null);
+        if (action === 'close') closePreview();
+        else { setIsEditing(false); setEditedContent(content); }
+      }} />
     </>
   );
 }

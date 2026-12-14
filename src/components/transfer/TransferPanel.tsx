@@ -67,140 +67,168 @@ export function TransferPanel({ filterType }: TransferPanelProps) {
         overflow: 'hidden',
       }}
     >
-        {/* Header Bar */}
-        <Paper 
-          sx={{ 
-            px: 1.5,
-            py: 1, 
-            display: 'flex', 
-            justifyContent: 'space-between', 
-            alignItems: 'center',
-            bgcolor: 'background.paper',
-            borderBottom: isPanelOpen ? '1px solid' : 'none',
-            borderColor: 'divider',
-          }}
-          elevation={0}
-        >
-           <Box 
-             sx={{ display: 'flex', alignItems: 'center', gap: 1, cursor: 'pointer', flex: 1 }}
-             onClick={togglePanel}
-           >
-             <SwapIcon fontSize="small" color={activeJobs.length > 0 ? 'primary' : 'disabled'} />
-             <Typography variant="body2" sx={{ fontWeight: 600 }}>
-               Transfers
-             </Typography>
-             <Typography variant="caption" color="text.secondary" sx={{ ml: 0.5 }}>
-               {activeJobs.length > 0 
-                 ? `${activeJobs.length} active` 
-                 : finishedJobs.length > 0 
-                   ? `${finishedJobs.length} finished`
-                   : ''
-               }
-             </Typography>
-           </Box>
-           
-           <Box sx={{ display: 'flex', alignItems: 'center' }}>
-             <IconButton size="small" aria-label={isPanelOpen ? 'Collapse transfers' : 'Expand transfers'} onClick={togglePanel}>
-               {isPanelOpen ? <ExpandMoreIcon fontSize="small" /> : <ExpandLessIcon fontSize="small" />}
-             </IconButton>
-             <IconButton size="small" aria-label="Hide transfers" onClick={hidePanel}>
-               <CloseIcon fontSize="small" />
-             </IconButton>
-           </Box>
-        </Paper>
+      {/* Header Bar */}
+      <Paper 
+        sx={{ 
+          px: 1.5,
+          py: 1, 
+          display: 'flex', 
+          justifyContent: 'space-between', 
+          alignItems: 'center',
+          bgcolor: 'background.paper',
+          borderBottom: isPanelOpen ? '1px solid' : 'none',
+          borderColor: 'divider',
+        }}
+        elevation={0}
+      >
+         <Box 
+           sx={{ display: 'flex', alignItems: 'center', gap: 1, cursor: 'pointer', flex: 1 }}
+           onClick={togglePanel}
+         >
+           <SwapIcon fontSize="small" color={activeJobs.length > 0 ? 'primary' : 'disabled'} />
+           <Typography variant="body2" sx={{ fontWeight: 600 }}>
+             Transfers
+           </Typography>
+           <Typography
+             variant="caption"
+             sx={{
+               color: "text.secondary",
+               ml: 0.5
+             }}>
+             {activeJobs.length > 0 
+               ? `${activeJobs.length} active` 
+               : finishedJobs.length > 0 
+                 ? `${finishedJobs.length} finished`
+                 : ''
+             }
+           </Typography>
+         </Box>
+         
+         <Box sx={{ display: 'flex', alignItems: 'center' }}>
+           <IconButton size="small" aria-label={isPanelOpen ? 'Collapse transfers' : 'Expand transfers'} onClick={togglePanel}>
+             {isPanelOpen ? <ExpandMoreIcon fontSize="small" /> : <ExpandLessIcon fontSize="small" />}
+           </IconButton>
+           <IconButton size="small" aria-label="Hide transfers" onClick={hidePanel}>
+             <CloseIcon fontSize="small" />
+           </IconButton>
+         </Box>
+      </Paper>
 
-        {activeJobs.length > 0 && (
-          <Box sx={{ px: 1.5, py: 0.5, bgcolor: 'background.paper', display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
-            {(['Upload', 'Download'] as const).filter(type => activeJobs.some(job => job.transfer_type === type)).map(type => (
-              <Typography key={type} variant="caption" color="text.secondary" sx={{ fontVariantNumeric: 'tabular-nums', display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                <TransferActivityIcon type={type} active={activeJobs.some(job => job.transfer_type === type && job.status === 'InProgress')} />
-                {type}: {formatTransferSpeed(totalTransferSpeed(activeJobs, type))}
-              </Typography>
-            ))}
-          </Box>
-        )}
+      {activeJobs.length > 0 && (
+        <Box sx={{ px: 1.5, py: 0.5, bgcolor: 'background.paper', display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+          {(['Upload', 'Download'] as const).filter(type => activeJobs.some(job => job.transfer_type === type)).map(type => (
+            <Typography
+              key={type}
+              variant="caption"
+              sx={{
+                color: "text.secondary",
+                fontVariantNumeric: 'tabular-nums',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.5
+              }}>
+              <TransferActivityIcon type={type} active={activeJobs.some(job => job.transfer_type === type && job.status === 'InProgress')} />
+              {type}: {formatTransferSpeed(totalTransferSpeed(activeJobs, type))}
+            </Typography>
+          ))}
+        </Box>
+      )}
 
-        {/* Expanded List */}
-        {isPanelOpen && (
-           <Paper 
-             sx={{ 
-               maxHeight: 200, 
-               overflow: 'auto', 
-               bgcolor: 'background.default', 
-             }}
-             elevation={0}
-           >
-             <List dense sx={{ py: 0 }}>
-               {filteredJobs.length === 0 ? (
-                 <ListItem>
-                   <Typography variant="caption" color="text.secondary">No transfers</Typography>
-                 </ListItem>
-               ) : (
-                 [...activeJobs, ...filteredJobs.filter(job => !activeJobs.includes(job))].slice(0, 8).map((job) => {
-                   const isError = typeof job.status === 'object' && 'Failed' in job.status;
-                   const errorMessage = isError && typeof job.status === 'object' ? job.status.Failed : '';
-                   const progress =
-                     job.status === 'Completed'
-                       ? 100
-                       : job.total_bytes > 0
-                         ? (job.processed_bytes / job.total_bytes) * 100
-                         : 0;
+      {/* Expanded List */}
+      {isPanelOpen && (
+         <Paper 
+           sx={{ 
+             maxHeight: 200, 
+             overflow: 'auto', 
+             bgcolor: 'background.default', 
+           }}
+           elevation={0}
+         >
+           <List dense sx={{ py: 0 }}>
+             {filteredJobs.length === 0 ? (
+               <ListItem>
+                 <Typography variant="caption" sx={{
+                   color: "text.secondary"
+                 }}>No transfers</Typography>
+               </ListItem>
+             ) : (
+               [...activeJobs, ...filteredJobs.filter(job => !activeJobs.includes(job))].slice(0, 8).map((job) => {
+                 const isError = typeof job.status === 'object' && 'Failed' in job.status;
+                 const errorMessage = isError && typeof job.status === 'object' ? job.status.Failed : '';
+                 const progress =
+                   job.status === 'Completed'
+                     ? 100
+                     : job.total_bytes > 0
+                       ? (job.processed_bytes / job.total_bytes) * 100
+                       : 0;
 
-                   return (
-                     <div key={job.id}>
-                       <ListItem sx={{ py: 0.5, px: 1.5 }}>
-                          <Box sx={{ width: '100%' }}>
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.25 }}>
-                              <Tooltip title={isError ? errorMessage : job.key}>
-                                <Typography variant="caption" noWrap sx={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                  {getStatusIcon(job)}
-                                  <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{job.key.split('/').pop()}</Box>
-                                </Typography>
-                              </Tooltip>
-                              <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: 'nowrap', ml: 1, fontVariantNumeric: 'tabular-nums' }}>
-                                {job.status === 'InProgress' ? `${formatTransferSpeed(transferSpeed(job))} · ` : ''}{job.url_import && !job.total_bytes && job.status !== 'Completed' ? 'Unknown' : `${Math.round(progress)}%`}
+                 return (
+                   <div key={job.id}>
+                     <ListItem sx={{ py: 0.5, px: 1.5 }}>
+                        <Box sx={{ width: '100%' }}>
+                          <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.25 }}>
+                            <Tooltip title={isError ? errorMessage : job.key}>
+                              <Typography variant="caption" noWrap sx={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                {getStatusIcon(job)}
+                                <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{job.key.split('/').pop()}</Box>
                               </Typography>
-                            </Box>
-                            {job.phase && job.status === 'InProgress' && <Typography variant="caption" color="text.secondary" display="block">{job.phase}</Typography>}
-                            <LinearProgress
-                              variant={job.url_import && !job.total_bytes && job.status === 'InProgress' ? 'indeterminate' : 'determinate'}
-                              value={progress}
-                              color={isError ? 'error' : job.status === 'Completed' ? 'success' : 'primary'}
-                              sx={{ height: 2, borderRadius: 1 }}
-                            />
-                            {isError && (
-                              <Typography
-                                variant="caption"
-                                color="error"
-                                noWrap
-                                sx={{ display: 'block', mt: 0.25 }}
-                                title={errorMessage}
-                              >
-                                {errorMessage}
-                              </Typography>
-                            )}
+                            </Tooltip>
+                            <Typography
+                              variant="caption"
+                              sx={{
+                                color: "text.secondary",
+                                whiteSpace: 'nowrap',
+                                ml: 1,
+                                fontVariantNumeric: 'tabular-nums'
+                              }}>
+                              {job.status === 'InProgress' ? `${formatTransferSpeed(transferSpeed(job))} · ` : ''}{job.url_import && !job.total_bytes && job.status !== 'Completed' ? 'Unknown' : `${Math.round(progress)}%`}
+                            </Typography>
                           </Box>
-                       </ListItem>
-                     </div>
-                   );
-                 })
-               )}
-             </List>
-             {finishedJobs.length > 0 && (
-               <Box sx={{ p: 1, borderTop: '1px solid', borderColor: 'divider', textAlign: 'center' }}>
-                 <Typography 
-                   variant="caption" 
-                   color="primary"
-                   sx={{ cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
-                   onClick={() => clearCompleted()}
-                 >
-                   Clear finished
-                 </Typography>
-               </Box>
+                          {job.phase && job.status === 'InProgress' && <Typography
+                            variant="caption"
+                            sx={{
+                              color: "text.secondary",
+                              display: "block"
+                            }}>{job.phase}</Typography>}
+                          <LinearProgress
+                            variant={job.url_import && !job.total_bytes && job.status === 'InProgress' ? 'indeterminate' : 'determinate'}
+                            value={progress}
+                            color={isError ? 'error' : job.status === 'Completed' ? 'success' : 'primary'}
+                            sx={{ height: 2, borderRadius: 1 }}
+                          />
+                          {isError && (
+                            <Typography
+                              variant="caption"
+                              color="error"
+                              noWrap
+                              sx={{ display: 'block', mt: 0.25 }}
+                              title={errorMessage}
+                            >
+                              {errorMessage}
+                            </Typography>
+                          )}
+                        </Box>
+                     </ListItem>
+                   </div>
+                 );
+               })
              )}
-           </Paper>
-        )}
-        
+           </List>
+           {finishedJobs.length > 0 && (
+             <Box sx={{ p: 1, borderTop: '1px solid', borderColor: 'divider', textAlign: 'center' }}>
+               <Typography 
+                 variant="caption" 
+                 color="primary"
+                 sx={{ cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
+                 onClick={() => clearCompleted()}
+               >
+                 Clear finished
+               </Typography>
+             </Box>
+           )}
+         </Paper>
+      )}
+
     </Box>
   );
 }

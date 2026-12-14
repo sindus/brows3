@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { Box, IconButton, Tooltip, Typography } from '@mui/material';
 import {
   Close as CloseIcon,
-  DeleteOutline as ClearIcon,
+  DeleteOutlined as ClearIcon,
   ContentCopy as CopyIcon,
 } from '@mui/icons-material';
 import { useConsoleStore, ConsoleEntry } from '@/store/consoleStore';

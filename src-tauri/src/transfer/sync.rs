@@ -87,8 +87,8 @@ fn hash_file(
     }
     Ok((
         bytes,
-        format!("{:x}", sha.finalize()),
-        format!("{:x}", md5.finalize()),
+        hex::encode(sha.finalize()),
+        hex::encode(md5.finalize()),
     ))
 }
 

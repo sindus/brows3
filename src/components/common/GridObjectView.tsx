@@ -238,15 +238,23 @@ const GridCard = memo(function GridCard({
       >
         <Typography
           variant="caption"
-          display="block"
           noWrap
           title={item.name}
-          sx={{ fontWeight: item.isFolder ? 600 : 400, lineHeight: 1.3 }}
-        >
+          sx={{
+            display: "block",
+            fontWeight: item.isFolder ? 600 : 400,
+            lineHeight: 1.3
+          }}>
           {item.name}
         </Typography>
         {!item.isFolder && (
-          <Typography variant="caption" display="block" sx={{ color: 'text.secondary', fontSize: '0.65rem' }}>
+          <Typography
+            variant="caption"
+            sx={{
+              display: "block",
+              color: 'text.secondary',
+              fontSize: '0.65rem'
+            }}>
             {formatSize(item.size)}
           </Typography>
         )}
@@ -423,11 +431,15 @@ export const GridObjectView = memo(function GridObjectView({
         {isLoading ? (
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 200, gap: 2 }}>
             <CircularProgress size={32} />
-            <Typography variant="caption" color="text.secondary">Loading...</Typography>
+            <Typography variant="caption" sx={{
+              color: "text.secondary"
+            }}>Loading...</Typography>
           </Box>
         ) : items.length === 0 ? (
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 200 }}>
-            <Typography color="text.secondary">Empty folder</Typography>
+            <Typography sx={{
+              color: "text.secondary"
+            }}>Empty folder</Typography>
           </Box>
         ) : (
           <>
@@ -473,23 +485,46 @@ export const GridObjectView = memo(function GridObjectView({
         alignItems: 'center',
         minHeight: 32,
       }}>
-        <Stack direction="row" spacing={3} alignItems="center">
+        <Stack direction="row" spacing={3} sx={{
+          alignItems: "center"
+        }}>
           <Typography variant="caption">
-            <Box component="span" fontWeight={700} color="text.primary">{items.length.toLocaleString()}</Box>
+            <Box
+              component="span"
+              sx={{
+                fontWeight: 700,
+                color: "text.primary"
+              }}>{items.length.toLocaleString()}</Box>
             {' '}
-            <Box component="span" color="text.secondary">items</Box>
+            <Box component="span" sx={{
+              color: "text.secondary"
+            }}>items</Box>
           </Typography>
           <Divider orientation="vertical" flexItem sx={{ height: 12, my: 'auto' }} />
           <Stack direction="row" spacing={1.5}>
             <Typography variant="caption">
-              <Box component="span" fontWeight={600} color="text.secondary">{folders.length.toLocaleString()}</Box>
+              <Box
+                component="span"
+                sx={{
+                  fontWeight: 600,
+                  color: "text.secondary"
+                }}>{folders.length.toLocaleString()}</Box>
               {' '}
-              <Box component="span" color="text.secondary">folders</Box>
+              <Box component="span" sx={{
+                color: "text.secondary"
+              }}>folders</Box>
             </Typography>
             <Typography variant="caption">
-              <Box component="span" fontWeight={600} color="text.secondary">{objects.length.toLocaleString()}</Box>
+              <Box
+                component="span"
+                sx={{
+                  fontWeight: 600,
+                  color: "text.secondary"
+                }}>{objects.length.toLocaleString()}</Box>
               {' '}
-              <Box component="span" color="text.secondary">files</Box>
+              <Box component="span" sx={{
+                color: "text.secondary"
+              }}>files</Box>
             </Typography>
           </Stack>
         </Stack>

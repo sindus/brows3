@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useOnChange } from '@/hooks/useOnChange';
 import {
   Button,
   TextField,
@@ -23,13 +24,13 @@ export default function RenameDialog({ open, onClose, onRename, currentName, isF
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  useOnChange([open, currentName], () => {
     if (open) {
       setValue(currentName);
       setError(null);
       setIsSubmitting(false);
     }
-  }, [open, currentName]);
+  });
 
   const handleSubmit = async () => {
     if (!value.trim() || value === currentName) return;
@@ -71,7 +72,12 @@ export default function RenameDialog({ open, onClose, onRename, currentName, isF
       }
     >
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-        <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+        <Typography
+          variant="body2"
+          sx={{
+            color: "text.secondary",
+            fontWeight: 500
+          }}>
             Enter a new name for <strong>{currentName}</strong>. 
             <Box component="span" sx={{ display: 'block', mt: 0.5, fontSize: '0.8rem', opacity: 0.8 }}>
               Note: This copies the object to a new key and deletes the old one.
@@ -93,12 +99,14 @@ export default function RenameDialog({ open, onClose, onRename, currentName, isF
             error={!!error}
             helperText={error}
             disabled={isSubmitting}
-            InputProps={{
-                startAdornment: (
-                    <InputAdornment position="start">
-                        <RenameIcon fontSize="small" color="action" />
-                    </InputAdornment>
-                )
+            slotProps={{
+              input: {
+                  startAdornment: (
+                      <InputAdornment position="start">
+                          <RenameIcon fontSize="small" color="action" />
+                      </InputAdornment>
+                  )
+              }
             }}
         />
       </Box>

@@ -1,12 +1,32 @@
 use crate::error::{AppError, Result};
-use keyring::Entry;
+#[cfg(target_os = "linux")]
+use keyring_core::api::CredentialStoreApi;
+use keyring_core::Entry;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 const SERVICE_NAME: &str = "brows3-credentials";
 const FALLBACK_SECRETS_FILE: &str = "secrets.json";
+
+/// Selects the secret store of the platform on first use, and again after a failure.
+/// On Linux it is the persistent freedesktop Secret Service.
+fn ensure_store() -> Result<()> {
+    static READY: AtomicBool = AtomicBool::new(false);
+    if !READY.load(Ordering::Acquire) {
+        #[cfg(target_os = "linux")]
+        let store = dbus_secret_service_keyring_store::Store::new()?;
+        #[cfg(target_os = "macos")]
+        let store = apple_native_keyring_store::keychain::Store::new()?;
+        #[cfg(windows)]
+        let store = windows_native_keyring_store::Store::new()?;
+        keyring_core::set_default_store(store);
+        READY.store(true, Ordering::Release);
+    }
+    Ok(())
+}
 
 #[derive(Debug, Default, Serialize, Deserialize)]
 struct SecretsData {
@@ -31,20 +51,22 @@ impl KeychainStorage {
     }
 
     fn get_entry(&self, key: &str) -> Result<Entry> {
+        ensure_store()?;
         Entry::new(SERVICE_NAME, &format!("{}-{}", self.app_name, key))
             .map_err(|e| AppError::KeychainError(e.to_string()))
     }
 
     #[cfg(target_os = "linux")]
     fn get_legacy_linux_entry(&self, key: &str) -> Result<Entry> {
-        let credential = keyring::keyutils::KeyutilsCredential::new_with_target(
-            None,
-            SERVICE_NAME,
-            &format!("{}-{}", self.app_name, key),
-        )
-        .map_err(|e| AppError::KeychainError(e.to_string()))?;
-
-        Ok(Entry::new_with_credential(Box::new(credential)))
+        // Older builds named their keyutils entries "keyring-rs:user@service".
+        let store =
+            linux_keyutils_keyring_store::Store::new_with_configuration(&HashMap::from([(
+                "prefix",
+                "keyring-rs:",
+            )]))?;
+        store
+            .build(SERVICE_NAME, &format!("{}-{}", self.app_name, key), None)
+            .map_err(|e| AppError::KeychainError(e.to_string()))
     }
 
     fn read_fallback_secrets(&self) -> Result<SecretsData> {
@@ -161,7 +183,7 @@ impl KeychainStorage {
 
         let entry = self.get_entry(key)?;
         if let Err(err) = entry.delete_credential() {
-            if !matches!(err, keyring::Error::NoEntry) {
+            if !matches!(err, keyring_core::Error::NoEntry) {
                 return Err(AppError::KeychainError(err.to_string()));
             }
             log::warn!(

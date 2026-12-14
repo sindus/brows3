@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { useOnChange } from '@/hooks/useOnChange';
 import {
   Button,
   TextField,
@@ -86,9 +87,8 @@ export default function PresignedUrlDialog({
   };
 
   // Reset state when dialog opens
-  useEffect(() => {
+  useOnChange([open], () => {
     if (open) {
-      generateRequestIdRef.current += 1;
       setSelectedExpiry(3600);
       setCustomExpiry('');
       setCustomUnit('hours');
@@ -98,7 +98,9 @@ export default function PresignedUrlDialog({
       setCopied(false);
       setIsGenerating(false);
     }
+  });
 
+  useEffect(() => {
     return () => {
       generateRequestIdRef.current += 1;
       if (copiedTimeoutRef.current) {
@@ -188,7 +190,9 @@ export default function PresignedUrlDialog({
       }
     >
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" sx={{
+          color: "text.secondary"
+        }}>
           Generate a temporary URL that allows anyone with the link to access{' '}
           <Box component="span" sx={{ fontWeight: 700, fontFamily: 'monospace', bgcolor: 'action.hover', px: 0.5, borderRadius: 0.5 }}>
             {fileName}
@@ -223,12 +227,14 @@ export default function PresignedUrlDialog({
                   value={customExpiry}
                   onChange={(e) => setCustomExpiry(e.target.value)}
                   sx={{ flex: 2 }}
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <TimeIcon fontSize="small" color="action" />
-                      </InputAdornment>
-                    ),
+                  slotProps={{
+                    input: {
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <TimeIcon fontSize="small" color="action" />
+                        </InputAdornment>
+                      ),
+                    }
                   }}
                 />
                 <FormControl sx={{ flex: 1 }}>
@@ -263,13 +269,15 @@ export default function PresignedUrlDialog({
                 multiline
                 rows={4}
                 value={generatedUrl}
-                InputProps={{
-                  readOnly: true,
-                  sx: {
-                    fontFamily: 'monospace',
-                    fontSize: '0.85rem',
-                    wordBreak: 'break-all',
-                  },
+                slotProps={{
+                  input: {
+                    readOnly: true,
+                    sx: {
+                      fontFamily: 'monospace',
+                      fontSize: '0.85rem',
+                      wordBreak: 'break-all',
+                    },
+                  }
                 }}
               />
               <Tooltip title={copied ? 'Copied!' : 'Copy URL'}>
@@ -288,7 +296,9 @@ export default function PresignedUrlDialog({
               </Tooltip>
             </Box>
 
-            <Stack direction="row" spacing={1} alignItems="center">
+            <Stack direction="row" spacing={1} sx={{
+              alignItems: "center"
+            }}>
               <Chip
                 icon={<TimeIcon />}
                 label={`Requested lifetime: ${formatExpiry(generatedExpiry?.seconds || 0)}`}
@@ -308,7 +318,9 @@ export default function PresignedUrlDialog({
               </Button>
             </Stack>
 
-            {generatedExpiry && <Typography variant="caption" color="text.secondary">Requested expiry: {new Date(generatedExpiry.at).toLocaleString()}. Temporary credentials can expire sooner.</Typography>}
+            {generatedExpiry && <Typography variant="caption" sx={{
+              color: "text.secondary"
+            }}>Requested expiry: {new Date(generatedExpiry.at).toLocaleString()}. Temporary credentials can expire sooner.</Typography>}
 
             <Alert severity="warning" sx={{ py: 0.5 }}>
               <Typography variant="caption">

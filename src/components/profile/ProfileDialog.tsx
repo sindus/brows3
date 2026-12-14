@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useState, useEffect, useRef } from 'react';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useTheme, alpha } from '@mui/material';
 import { useSettingsStore } from '@/store/settingsStore';
 import {
@@ -188,12 +189,21 @@ export default function ProfileDialog({ open, onClose, editProfile }: ProfileDia
   // Invalidate an in-flight connection test when any tested field changes.
   useEffect(() => {
     testRequestIdRef.current += 1;
+  }, [formData]);
+  useOnChange([formData], () => {
     setTesting(false);
     setTestResult(null);
-  }, [formData]);
+  });
 
   // Reset state when dialog opens/closes
   useEffect(() => {
+    if (!open) {
+      discoveryRequestIdRef.current += 1;
+      editLoadRequestIdRef.current += 1;
+      testRequestIdRef.current += 1;
+    }
+  }, [open, editProfile, resetForm]);
+  useOnChange([open, editProfile, resetForm], () => {
     if (open) {
       if (!editProfile) {
         setMode('list');
@@ -204,22 +214,10 @@ export default function ProfileDialog({ open, onClose, editProfile }: ProfileDia
       setSelectedProfile(editProfile || null);
     }
     if (!open) {
-      discoveryRequestIdRef.current += 1;
-      editLoadRequestIdRef.current += 1;
-      testRequestIdRef.current += 1;
       setTesting(false);
       setSelectedProfile(null);
     }
-  }, [open, editProfile, resetForm]);
-  
-  // Handle edit profile prop
-  useEffect(() => {
-    if (editProfile) {
-      loadProfileToForm(editProfile);
-      setMode('edit');
-      setSelectedProfile(editProfile);
-    }
-  }, [editProfile]);
+  });
   
   const loadProfileToForm = (profile: Profile) => {
     const cred = profile.credential_type;
@@ -236,6 +234,15 @@ export default function ProfileDialog({ open, onClose, editProfile }: ProfileDia
       endpointUrl,
     });
   };
+
+  // Handle edit profile prop
+  useOnChange([editProfile], () => {
+    if (editProfile) {
+      loadProfileToForm(editProfile);
+      setMode('edit');
+      setSelectedProfile(editProfile);
+    }
+  });
 
   const handleCredentialTypeChange = (credentialType: CredentialTypeKey) => {
     updateField('credentialType', credentialType);
@@ -443,7 +450,7 @@ export default function ProfileDialog({ open, onClose, editProfile }: ProfileDia
     return "New Cloud Connection";
   };
   
-  const renderList = () => (
+  const list = (
     <Fade in={mode === 'list'}>
       <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
           {profiles.length === 0 ? (
@@ -472,7 +479,14 @@ export default function ProfileDialog({ open, onClose, editProfile }: ProfileDia
                 <CloudIcon sx={{ fontSize: 48 }} />
               </Box>
               <Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>Connect to Cloud</Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 4, maxWidth: 350, fontWeight: 500 }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  color: "text.secondary",
+                  mb: 4,
+                  maxWidth: 350,
+                  fontWeight: 500
+                }}>
                 Manage your AWS, Wasabi, DigitalOcean, or any S3-compatible accounts in one place.
               </Typography>
               <Button 
@@ -562,7 +576,9 @@ export default function ProfileDialog({ open, onClose, editProfile }: ProfileDia
                                   </Box>
                               </Box>
                           }
-                          secondaryTypographyProps={{ component: 'div' }}
+                          slotProps={{
+                            secondary: { component: 'div' }
+                          }}
                         />
                         <ListItemSecondaryAction sx={{ right: 24 }}>
                           <Box sx={{ display: 'flex', gap: 1.5 }}>
@@ -766,9 +782,6 @@ export default function ProfileDialog({ open, onClose, editProfile }: ProfileDia
           value={formData.region}
           onChange={(_, value) => updateField('region', value || '')}
           onInputChange={(_, value) => updateField('region', value)}
-          PaperComponent={(props) => (
-            <Paper {...props} sx={{ maxHeight: 300, borderRadius: 2, border: '1px solid', borderColor: 'divider' }} />
-          )}
           renderInput={(params) => (
             <TextField
               {...params}
@@ -777,6 +790,11 @@ export default function ProfileDialog({ open, onClose, editProfile }: ProfileDia
               sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2, fontWeight: 600 } }}
             />
           )}
+          slots={{
+            paper: (props) => (
+              <Paper {...props} sx={{ maxHeight: 300, borderRadius: 2, border: '1px solid', borderColor: 'divider' }} />
+            )
+          }}
         />
         
         <PublicUrlFields value={formData.publicUrls} onChange={value => updateField('publicUrls', value)} />
@@ -845,7 +863,7 @@ export default function ProfileDialog({ open, onClose, editProfile }: ProfileDia
         ) : null
       }
     >
-      {mode === 'list' && !editProfile ? renderList() : renderForm()}
+      {mode === 'list' && !editProfile ? list : renderForm()}
     </BaseDialog>
   );
 }
