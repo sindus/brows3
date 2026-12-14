@@ -132,7 +132,7 @@ impl PendingDownload {
             {
                 let handle = self.parent.try_clone()?.into_std_file();
                 let path = winx::file::get_file_path(&handle)?;
-                tempfile::TempPath::from_path(path.join(&self.temporary_name))
+                tempfile::TempPath::try_from_path(path.join(&self.temporary_name))?
                     .persist_noclobber(path.join(&self.final_name))
                     .map_err(|error| error.error)?;
             }
