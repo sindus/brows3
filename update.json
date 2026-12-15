@@ -1,35 +1,31 @@
 {
-  "version": "0.7.0",
-  "notes": "See https://github.com/sindus/brows3/releases/tag/app-v0.7.0 for release notes.",
-  "pub_date": "2026-11-10T09:39:39Z",
+  "version": "0.7.1",
+  "notes": "See https://github.com/sindus/brows3/releases/tag/app-v0.7.1 for release notes.",
+  "pub_date": "2026-12-15T14:13:58Z",
   "platforms": {
     "darwin-aarch64": {
-      "url": "https://github.com/sindus/brows3/releases/download/app-v0.7.0/Brows3_0.7.0_aarch64.app.tar.gz",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUG1NYXMycytNdlhsLzVkL1ZtZnVhT3NlcHdsM1ZPdzVyVitONXh3d0lhYTVsRElNR2N5V2FtUkZJN2RNMXBjTTNFWUp0NWFCN1ZYRkdiNzFUNWVXM2F0ZDJaQTVqblFRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk0MzAzNTIxCWZpbGU6QnJvd3MzLmFwcC50YXIuZ3oKTlZlTHU3QjE3eVliVlBhN2k4Q0RuV3BHZytyL3JGWG9XZDNDRlBLa25IUHFkNnVtYXR6K3hPcWc0U0d5Z2k1NStmOHYvNkZ2YWNEMXFkUlhiM0gvQmc9PQo="
-    },
-    "darwin-x86_64": {
-      "url": "https://github.com/sindus/brows3/releases/download/app-v0.7.0/Brows3_0.7.0_x64.app.tar.gz",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUG1NYXMycytNdmI1aEFzdG1lVmd1TDJRV21uWmRUdHZtQWhrOUdyNlZ3UjZ2NDR6VFBSUWY2YTBKUTZzZk9GRFR0eVFETnhHMGg4OGdvV0NEODJkL2ZVNHB5aFI1QWdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk0MzAzMjA5CWZpbGU6QnJvd3MzLmFwcC50YXIuZ3oKZjRxK1ZMdVVDcGtWdGZOb2dRanFKbkFHUnJVLzh4ZWw2MU5BZFRHUVJ2YXB5c243VzFDd1JPSXJ1VUNrbjdyblk1d2tUcVRtd3g4WERCK2Z1QVhURHc9PQo="
+      "url": "https://github.com/sindus/brows3/releases/download/app-v0.7.1/Brows3_0.7.1_aarch64.app.tar.gz",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUG1NYXMycytNdlF0UmgxMXZBdHhwUVBuVHkzN0lFWFhpQ2xxVFFlMy9GRFIrVnFJcDVMQkRsQnM5QjlKeXRxdnlGWXJ6bWlaaUdsMnlKWjI4WllvVlZ6OW0wMUMyWndrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MzQ0MDExCWZpbGU6QnJvd3MzLmFwcC50YXIuZ3oJdmVyc2lvbjowLjcuMQp6ZFNQQlJtRE9NM0FPU0RVMlRON2VUM296US9pbWkvK2Y1RmtmOUhnQllzMDloRWpvY1lQRVpDQ0lVSUo1a3NKYUN5Mmw5eWxOZ1A4aFdDN2pwdVVCZz09Cg=="
     },
     "linux-x86_64": {
-      "url": "https://github.com/sindus/brows3/releases/download/app-v0.7.0/Brows3_0.7.0_amd64.AppImage",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUG1NYXMycytNdmVsSjBhV2ZpbEVtK0tEVFM4Snp3aUVDMmgyUW1VQWlTM3l5TzFGcHQwR1dNMVJldEtJY0JuaENmakN5SFdJTUp3NFdxWmlaTFNTam5VaUljZUpPbkE4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk0MzAzMzM5CWZpbGU6QnJvd3MzXzAuNy4wX2FtZDY0LkFwcEltYWdlCnZxaDkwR1hTZC9Ed1BuWkI1SUtGbXZhbGJtMVAxSkJkUngxSGpXMWtpbXRTQkpxZzRCRDBpRVdOMk1xZVJKazFjaFVlQks3SzJTcGVQeS9RWTdzVEJ3PT0K"
+      "url": "https://github.com/sindus/brows3/releases/download/app-v0.7.1/Brows3_0.7.1_amd64.AppImage",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUG1NYXMycytNdlhtZHlYc1RvKzBEcURwZ0EwQU9OeXJOcktFbGlUWmJmaUtKZUJMd1V2cnRYbjdCeGR5SUdZbi9PMlFFM0xRRWkzTy9XSUdOYXErbndFcDlreGVJRkFNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MzQzMjgxCWZpbGU6QnJvd3MzXzAuNy4xX2FtZDY0LkFwcEltYWdlCXZlcnNpb246MC43LjEKM1RFNnJFTEh1NG5YN0lPaUZrVEVlNzR0T0JlL2JXeUU2KzdVVnRzQWZHTGJ5SFZaUmxiUDRTUi9WUEJyS2hWbGtVcUEwc1JOLzBHNU1jZTZ3M2h4QkE9PQo="
     },
     "linux-aarch64": {
-      "url": "https://github.com/sindus/brows3/releases/download/app-v0.7.0/Brows3_0.7.0_aarch64.AppImage",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUG1NYXMycytNdlR2VXNjYnQrUy94M2NCN0tVSTdJZHJUWG5jZ1NLckd2U2xVSVZBditLaEtrVlFxTU9iT2M3Y1VWLy95OVpSeGxCRERrZnIrUDZZcjIxZVpXKzdXU1FvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk0MzAzMDY5CWZpbGU6QnJvd3MzXzAuNy4wX2FhcmNoNjQuQXBwSW1hZ2UKcCt2Z0RLVWorWUIxQndTUHlLSDNEVVJUb3R3dWpWMnZCZTdYblNmVUJxQUl5YjlqVUlTQWNiRHBzT1RueXZiT3BkU0J0cE9yU1AybzB1MURrWm5lQnc9PQo="
+      "url": "https://github.com/sindus/brows3/releases/download/app-v0.7.1/Brows3_0.7.1_aarch64.AppImage",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUG1NYXMycytNdmVOcHZYczBTMlpaZWJEMWJrR3dWYTJ5WlQ5QjN5UUJKYzR6b1RiZFpKWlhiaTVKVEZmcVdGZVdzZXlmbU9RYW1KYlJDVXZTK3JoeHRkZ3pBRWJiTndzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MzQzMTc4CWZpbGU6QnJvd3MzXzAuNy4xX2FhcmNoNjQuQXBwSW1hZ2UJdmVyc2lvbjowLjcuMQowUDEySzUybHhROVJLMTI2YVpSbTZBOCtyU080d24yR0U4TW95RExVL1FXUWRKd0RweHRNYUpJa0cxalRjQ0JWZG9KZWVubHR4cUpGQnhEbGZ1clJBZz09Cg=="
     },
     "windows-x86_64": {
-      "url": "https://github.com/sindus/brows3/releases/download/app-v0.7.0/Brows3_0.7.0_x64-setup.exe",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUG1NYXMycytNdmE3SjVvQ2ZuMlNyd3d3WU5sMG1HWUo2elZTQzhkRUt1T0RlSkhCc2xBdGJobDZYaEl6UkZVYnhhWmlIZHVZRmlEUlNiKzZsRFQ3U3ZVOWxQM0RXMmcwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk0MzAzNTA2CWZpbGU6QnJvd3MzXzAuNy4wX3g2NC1zZXR1cC5leGUKWi9LSkZWa0JHdUYzUkJ2UmdMaUVscXk0VzU0UTkxcVQ4RW41N1c5K3ZocU9rK0poY0lkWkJWdmJ0K2E1YkNDTCtRbjNhVXpuUE9WMDdJTzBPY0s0QVE9PQo="
+      "url": "https://github.com/sindus/brows3/releases/download/app-v0.7.1/Brows3_0.7.1_x64-setup.exe",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUG1NYXMycytNdllpdDhKTGhMU2Q5bjJySExCL2t1SjQzUWtsWDdvUmZ1djlsVksrRmJybklGeldRbUVCam0vcmlxK3lTc090cWJBZURwRk5JbFRpS2JwMXNkRkxycFFrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MzQzMzM0CWZpbGU6QnJvd3MzXzAuNy4xX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjcuMQpNQkc2SEN3cXlrdkx5VWpjczhLWjBmUkgyY09YL2JickRsQ0VHTGxkWmJzbGdycFROODZHeCs4aVN5WHdoREFlbjlGUDVjM0hWODh2Rjhnd1pZemhBdz09Cg=="
     },
     "linux-x86_64-deb": {
-      "url": "https://github.com/sindus/brows3/releases/download/app-v0.7.0/Brows3_0.7.0_amd64.deb",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUG1NYXMycytNdlVJNXlTV1U2eDRLa3hTeEtDczlXRk5vUkhuaVRSOHNuSVFhN01LSGZBdHByRHpuUUc4STlKTE4xVldZRUpCM1Zic2ZuMlp3aVp5Nm1Ebzg0b2VVZmdRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk0MzAzMzM5CWZpbGU6QnJvd3MzXzAuNy4wX2FtZDY0LmRlYgp1QkJWUnhSS3hjVzdtRURMclZsWVFHdmVFREUwdFFERVU3c3kxOXdzeVJqQzlITERCVjlNdW0wMlBJZk4rM3o0cTU1T3VIbDNoYUVlanhoL05DUGVBZz09Cg=="
+      "url": "https://github.com/sindus/brows3/releases/download/app-v0.7.1/Brows3_0.7.1_amd64.deb",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUG1NYXMycytNdlg0YzhzT0tFNWxuNEg4SXMwTjZOQ1VrQUZXcm1CVWhxbWFvZkVtV2N1L3Nyb1U1TVZSK1BsaUZRaHdJZTYvMG50TXg3NGlqdXd5dkJoOUdiMURJeWdvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MzQzMjgxCWZpbGU6QnJvd3MzXzAuNy4xX2FtZDY0LmRlYgl2ZXJzaW9uOjAuNy4xCk1MMWp3aWxqelExS2NYeDB6c3BSVVZqLzVZWFRNQXRhYmFzdjZmSFhqSFdBdzArREY0UWhoWDZTd0paSXRVV2ZVSDhZQ0NoL2RpR1E2SWlrbkxmNURnPT0K"
     },
     "linux-aarch64-deb": {
-      "url": "https://github.com/sindus/brows3/releases/download/app-v0.7.0/Brows3_0.7.0_arm64.deb",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUG1NYXMycytNdmE2NzdOMmtNSUhJSWlxcFJHNXZ1YXFJK015bGIvSU53OFVDYk9sSmtQMjNFU2FnSUptR01nOWlRaCtNM0hVZUt4WWZJQVZaY1cvTFpraVg4QUtmaXdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk0MzAzMDY5CWZpbGU6QnJvd3MzXzAuNy4wX2FybTY0LmRlYgprSndvRnFXMzdkenh4RjYxMGRjekRFWHBpMGRmc2xkUnVCUjhOdmFJTjVVU1g4ejE1UTRUd2NXMmRaNFg3U0FVR2g4aytDK3ljNnVKeENBN3FObXVCZz09Cg=="
+      "url": "https://github.com/sindus/brows3/releases/download/app-v0.7.1/Brows3_0.7.1_arm64.deb",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUG1NYXMycytNdmZMWExsM1lVYXJuR0JvUk9TRThoZ2RWTnV2c0J2UmFSdFc3MXg4UlhkeFdSand3VHdGTjlEY05mZ2Nnczd3Q3M0VEpOeE9rM3UwT0JmdlRUNHhuSlFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MzQzMTc4CWZpbGU6QnJvd3MzXzAuNy4xX2FybTY0LmRlYgl2ZXJzaW9uOjAuNy4xCk9FaVpGa04wcXlzTDJjemo4bHJtb1F6OU0vQVdRYnNJOW4rR2k3M2tsb0xodTEvbjh1aUYxSjVVaHRaWk5jaWtOUG5pc2lscW9RUGRua2Q0dVlXQUNBPT0K"
     }
   }
 }
