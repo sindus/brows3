@@ -77,8 +77,6 @@ jobs:
         include:
           - runner: macos-latest
             target: aarch64-apple-darwin
-          - runner: macos-15-intel
-            target: x86_64-apple-darwin
           - runner: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
           - runner: ubuntu-22.04-arm
@@ -158,7 +156,7 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REF" = "refs/tags/app-v$VERSION"
           gh release view "app-v$VERSION" --json isDraft,isPrerelease --jq '(.isDraft == false) and (.isPrerelease == false)' | grep -qx true
-          for TARGET in aarch64-apple-darwin x86_64-apple-darwin aarch64-unknown-linux-gnu x86_64-unknown-linux-gnu x86_64-pc-windows-msvc; do
+          for TARGET in aarch64-apple-darwin aarch64-unknown-linux-gnu x86_64-unknown-linux-gnu x86_64-pc-windows-msvc; do
             test -s "cargo-assets/brows3-v$VERSION-$TARGET.tar.gz"
           done
           # Refuse to overwrite existing release assets.

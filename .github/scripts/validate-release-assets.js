@@ -41,9 +41,6 @@ const requiredAssets = [
   `Brows3_${version}_x64-portable.zip`,
   `Brows3_${version}_x64-setup.exe`,
   `Brows3_${version}_x64-setup.exe.sig`,
-  `Brows3_${version}_x64.app.tar.gz`,
-  `Brows3_${version}_x64.app.tar.gz.sig`,
-  `Brows3_${version}_x64.dmg`,
   `Brows3_${version}_x64_en-US.msi`,
   `Brows3_${version}_x64_en-US.msi.sig`,
 ];
