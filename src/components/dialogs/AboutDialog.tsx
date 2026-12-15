@@ -87,7 +87,14 @@ export default function AboutDialog({ open, onClose }: AboutDialogProps) {
           />
         </Box>
         
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 4, lineHeight: 1.7, fontWeight: 500 }}>
+        <Typography
+          variant="body2"
+          sx={{
+            color: "text.secondary",
+            mb: 4,
+            lineHeight: 1.7,
+            fontWeight: 500
+          }}>
           The high-performance, open-source Amazon S3 desktop client. 
           Built for speed, security, and a premium developer experience.
         </Typography>
@@ -113,22 +120,37 @@ export default function AboutDialog({ open, onClose }: AboutDialogProps) {
             <GitHubIcon fontSize="small" />
             View Source Code
           </Link>
-          <Link 
-            href="https://github.com/rgcsekaraa/brows3/issues" 
-            target="_blank" 
+          <Link
+            href="https://github.com/rgcsekaraa/brows3/issues"
+            target="_blank"
             rel="noopener"
-            color="text.secondary"
-            sx={{ fontSize: '0.85rem', fontWeight: 600 }}
-          >
+            sx={{
+              color: "text.secondary",
+              fontSize: '0.85rem',
+              fontWeight: 600
+            }}>
             Report a bug or request a feature
           </Link>
         </Box>
         
         <Box sx={{ mt: 5 }}>
-          <Typography variant="caption" color="text.disabled" sx={{ fontWeight: 600, letterSpacing: '0.05em' }}>
+          <Typography
+            variant="caption"
+            sx={{
+              color: "text.disabled",
+              fontWeight: 600,
+              letterSpacing: '0.05em'
+            }}>
             TAURI • REACT • RUST • NEXT.JS
           </Typography>
-          <Typography variant="caption" display="block" color="text.disabled" sx={{ mt: 1, opacity: 0.5 }}>
+          <Typography
+            variant="caption"
+            sx={{
+              display: "block",
+              color: "text.disabled",
+              mt: 1,
+              opacity: 0.5
+            }}>
             Released under MIT License © 2026
           </Typography>
         </Box>

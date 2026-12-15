@@ -2715,7 +2715,7 @@ mod tests {
         queued.local_path.clear();
         queued.total_bytes = 0;
         queued.url_import.as_mut().unwrap().profile_identity = profile.cache_identity();
-        queued.url_import.as_mut().unwrap().sha256 = Some(format!("{:x}", Sha256::digest(&bytes)));
+        queued.url_import.as_mut().unwrap().sha256 = Some(hex::encode(Sha256::digest(&bytes)));
         manager.add_job(queued.clone()).await;
         manager
             .execute_queued_job(&queued, s3, &profile, profiles)

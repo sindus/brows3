@@ -23,9 +23,6 @@ const requiredNames = [
   `Brows3_${version}_x64-portable.zip`,
   `Brows3_${version}_x64-setup.exe`,
   `Brows3_${version}_x64-setup.exe.sig`,
-  `Brows3_${version}_x64.app.tar.gz`,
-  `Brows3_${version}_x64.app.tar.gz.sig`,
-  `Brows3_${version}_x64.dmg`,
   `Brows3_${version}_x64_en-US.msi`,
   `Brows3_${version}_x64_en-US.msi.sig`,
 ];
@@ -56,7 +53,7 @@ test('accepts a complete, signed draft release', (t) => {
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
 
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /Validated 19 required assets/);
+  assert.match(result.stdout, /Validated 16 required assets/);
 });
 
 test('rejects publishing with a missing platform asset', (t) => {

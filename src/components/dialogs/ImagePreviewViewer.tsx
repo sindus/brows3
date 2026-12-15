@@ -47,7 +47,9 @@ export default function ImagePreviewViewer(props: Props) {
   }, [props.open]);
   return (
     <Dialog open={props.open} onClose={props.onClose} fullScreen disableRestoreFocus aria-labelledby={titleId}
-      PaperProps={{ sx: { bgcolor: 'background.default', color: 'text.primary', backgroundImage: 'none' } }}>
+      slotProps={{
+        paper: { sx: { bgcolor: 'background.default', color: 'text.primary', backgroundImage: 'none' } }
+      }}>
       <ImagePreviewCanvas key={JSON.stringify([props.name, props.url, props.attempt, props.open])} {...props} titleId={titleId} />
     </Dialog>
   );

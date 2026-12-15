@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo, useSyncExternalStore } from 'react';
 import { BucketWithRegion, bucketApi, subscribeCacheInvalidation } from '@/lib/tauri';
 import { useProfileStore } from '@/store/profileStore';
 import { useSettingsStore } from '@/store/settingsStore';
@@ -59,6 +59,9 @@ subscribeCacheInvalidation(scope => {
   invalidateBucketCache();
   if (scope === 'buckets') bucketFetchPromises.clear();
 });
+
+const subscribeNothing = () => () => {};
+const currentSecond = () => Math.floor(Date.now() / 1000) * 1000;
 
 export function useBuckets(options: { enabled?: boolean } = { enabled: true }): UseBucketsResult {
   const enabled = options.enabled ?? true;
@@ -154,6 +157,7 @@ export function useBuckets(options: { enabled?: boolean } = { enabled: true }): 
   useEffect(() => {
     mountedRef.current = true;
     if (enabled) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- starting the fetch shows the loading state at once
       fetchBuckets();
     }
     
@@ -184,8 +188,9 @@ export function useBuckets(options: { enabled?: boolean } = { enabled: true }): 
     return cacheTimestamp !== null && !isLoading;
   }, [cacheTimestamp, isLoading]);
 
-  // Compute cache age inline - trivial calculation, no need for useMemo
-  const cacheAge = cacheTimestamp ? Date.now() - cacheTimestamp : null;
+  // The clock is read through an external store, to the second, so that rendering stays pure.
+  const now = useSyncExternalStore(subscribeNothing, currentSecond, () => 0);
+  const cacheAge = cacheTimestamp ? Math.max(0, now - cacheTimestamp) : null;
 
   return { buckets, isLoading, error, refresh, fetchBuckets, isCached, cacheAge };
 }

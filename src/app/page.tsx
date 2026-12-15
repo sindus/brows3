@@ -176,10 +176,21 @@ function HomeContent() {
         p: 3 
       }}>
         <CloudIcon sx={{ fontSize: 100, color: 'text.secondary', mb: 3, opacity: 0.5 }} />
-        <Typography variant="h5" color="text.primary" gutterBottom fontWeight={600}>
+        <Typography
+          variant="h5"
+          gutterBottom
+          sx={{
+            color: "text.primary",
+            fontWeight: 600
+          }}>
           No Profile Selected
         </Typography>
-        <Typography color="text.secondary" sx={{ maxWidth: 400, mb: 4 }}>
+        <Typography
+          sx={{
+            color: "text.secondary",
+            maxWidth: 400,
+            mb: 4
+          }}>
           Select an existing profile from the top bar or create a new one to start browsing your S3 buckets.
         </Typography>
       </Box>
@@ -225,7 +236,9 @@ function HomeContent() {
       return (
         <Box sx={{ textAlign: 'center', py: 8, bgcolor: 'action.hover', borderRadius: 2, border: '1px dashed', borderColor: 'divider' }}>
           <FolderOpenIcon sx={{ fontSize: 60, color: 'text.secondary', mb: 2, opacity: 0.5 }} />
-          <Typography variant="h6" color="text.secondary">
+          <Typography variant="h6" sx={{
+            color: "text.secondary"
+          }}>
             {searchQuery ? 'No buckets match your search' : 'No Buckets Found'}
           </Typography>
           <Button 
@@ -270,7 +283,9 @@ function HomeContent() {
               <TableCell component="th" scope="row">
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                   <StorageIcon color="primary" sx={{ fontSize: 24, opacity: 0.8 }} />
-                  <Typography variant="body1" fontWeight={500}>
+                  <Typography variant="body1" sx={{
+                    fontWeight: 500
+                  }}>
                     {bucket.name}
                   </Typography>
                 </Box>
@@ -326,7 +341,12 @@ function HomeContent() {
             borderColor: 'divider',
           }}
         >
-          <Typography variant="h6" fontWeight={700} sx={{ mb: 2 }}>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight: 700,
+              mb: 2
+            }}>
             Direct Access
           </Typography>
           <Box sx={{ display: 'flex', gap: 1, mb: 4 }}>
@@ -356,7 +376,12 @@ function HomeContent() {
           </Box>
 
           <Box sx={{ borderTop: '1px solid', borderColor: 'divider', pt: 3, mb: 1, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
+            <Typography
+              variant="body2"
+              sx={{
+                color: "text.secondary",
+                mb: 2.5
+              }}>
                 Or browse all resources in your active profile
             </Typography>
             <Button 
@@ -382,7 +407,14 @@ function HomeContent() {
         {/* Recently Visited */}
         {recentPaths.length > 0 && (
             <Box sx={{ mt: 6, textAlign: 'center' }}>
-                <Typography variant="caption" color="text.disabled" fontWeight={700} sx={{ letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    color: "text.disabled",
+                    fontWeight: 700,
+                    letterSpacing: '0.05em',
+                    textTransform: 'uppercase'
+                  }}>
                     Recent Paths
                 </Typography>
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1, mt: 2 }}>
@@ -436,10 +468,17 @@ function HomeContent() {
                     <FolderOpenIcon />
                 </IconButton>
               <Box>
-                <Typography variant="h4" fontWeight={800}>
+                <Typography variant="h4" sx={{
+                  fontWeight: 800
+                }}>
                   All Buckets
                 </Typography>
-                <Typography variant="body2" color="text.secondary" fontWeight={500}>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: "text.secondary",
+                    fontWeight: 500
+                  }}>
                   {activeProfile.name} • {filteredBuckets.length} buckets
                 </Typography>
               </Box>
@@ -452,14 +491,16 @@ function HomeContent() {
                 size="small"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon color="action" fontSize="small" />
-                    </InputAdornment>
-                  ),
-                }}
                 sx={{ width: 250 }}
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchIcon color="action" fontSize="small" />
+                      </InputAdornment>
+                    ),
+                  }
+                }}
               />
               <Tooltip title="Refresh bucket list">
                 <IconButton 
@@ -481,7 +522,7 @@ function HomeContent() {
           {renderBucketList()}
         </>
       ) : renderLanding()}
-      
+
       <style jsx global>{`
         @keyframes spin {
           from { transform: rotate(0deg); }

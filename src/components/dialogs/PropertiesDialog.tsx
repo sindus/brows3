@@ -20,6 +20,7 @@ import {
 } from '@mui/material';
 import { Save as SaveIcon } from '@mui/icons-material';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useOnChange } from '@/hooks/useOnChange';
 import { operationsApi, ObjectMetadata } from '@/lib/tauri';
 import { BaseDialog } from '../common/BaseDialog';
 import { formatSize } from '@/lib/utils';
@@ -108,15 +109,23 @@ export default function PropertiesDialog({ open, onClose, bucketName, bucketRegi
     }
   }, [bucketName, bucketRegion, objectKey]);
 
+  useOnChange([open, bucketName, bucketRegion, objectKey], () => {
+    if (open && bucketName && objectKey) {
+      setLoading(true);
+      setError(null);
+    } else {
+      setMetadata(null);
+      setError(null);
+      setContentType('');
+      setSaveError(null);
+      setTabValue(0);
+    }
+  });
+
   useEffect(() => {
     if (open && bucketName && objectKey) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- starting the fetch shows the loading state at once
       fetchMetadata();
-    } else {
-        setMetadata(null);
-        setError(null);
-        setContentType('');
-        setSaveError(null);
-        setTabValue(0);
     }
   }, [open, bucketName, objectKey, fetchMetadata]);
 
@@ -176,7 +185,9 @@ export default function PropertiesDialog({ open, onClose, bucketName, bucketRegi
       {loading ? (
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', p: 4, gap: 2 }}>
            <CircularProgress size={32} />
-           <Typography variant="body2" color="text.secondary">Loading metadata...</Typography>
+           <Typography variant="body2" sx={{
+             color: "text.secondary"
+           }}>Loading metadata...</Typography>
         </Box>
       ) : error ? (
         <Box sx={{ p: 2 }}>
@@ -224,7 +235,10 @@ export default function PropertiesDialog({ open, onClose, bucketName, bucketRegi
                                       <TextField
                                         {...params}
                                         placeholder="application/octet-stream"
-                                        inputProps={{ ...params.inputProps, 'aria-label': 'Object Content-Type' }}
+                                        slotProps={{
+                                          ...params.slotProps,
+                                          htmlInput: { ...params.slotProps.htmlInput, 'aria-label': 'Object Content-Type' }
+                                        }}
                                       />
                                     )}
                                   />
@@ -258,7 +272,13 @@ export default function PropertiesDialog({ open, onClose, bucketName, bucketRegi
                         </TableBody>
                     </Table>
                 </TableContainer>
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5 }}>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    color: "text.secondary",
+                    display: 'block',
+                    mt: 1.5
+                  }}>
                   Updating Content-Type copies the object in place to replace its metadata. Versioned buckets may create a new object version.
                 </Typography>
                 {saveError && <Alert severity="error" sx={{ mt: 1.5 }}>{saveError}</Alert>}

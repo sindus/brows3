@@ -1,6 +1,7 @@
 'use client';
 
-import { Suspense, useState, useMemo, useEffect, useRef, useCallback, useDeferredValue } from 'react';
+import { Suspense, useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback, useDeferredValue } from 'react';
+import { useOnChange } from '@/hooks/useOnChange';
 import { useSearchParams, useRouter } from 'next/navigation';
 import {
   Box,
@@ -193,7 +194,23 @@ function BucketContent() {
     };
   }, [bucketName, refresh]);
 
-  const handleSearch = async () => {
+  const displayError = useCallback((msg: string, details?: string) => {
+    toast.error(msg, details);
+  }, []);
+
+  // Helper for success toast with optional navigation
+  const displaySuccess = useCallback((msg: string, path?: string) => {
+    toast.success(msg, undefined, path ? {
+        label: 'View',
+        onClick: () => {
+            // Add tab first if needed, but simple push works as tab store will auto-detect path if configured
+            // Or just router.push
+            router.push(path);
+        }
+    } : undefined);
+  }, [router]);
+
+  const handleSearch = async (deep = isDeepSearch) => {
     if (!bucketName) return;
     const query = searchQuery.trim();
 
@@ -205,7 +222,7 @@ function BucketContent() {
         return;
     }
 
-    if (isDeepSearch) {
+    if (deep) {
         setIsSearching(true);
         const currentSequence = ++searchSequenceRef.current;
 
@@ -250,14 +267,6 @@ function BucketContent() {
     }
   };
 
-  // Auto-trigger search when toggling deep search if query exists
-  useEffect(() => {
-      if (searchQuery.trim()) {
-        handleSearch();
-      }
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- Only re-run when isDeepSearch toggles
-  }, [isDeepSearch]);
-
   // derived data for display (sorting handled by VirtualizedObjectTable)
   const displayData = useMemo(() => {
      const normalizedQuery = deferredSearchQuery.trim().toLowerCase();
@@ -299,13 +308,9 @@ function BucketContent() {
   const [uploadMenuAnchor, setUploadMenuAnchor] = useState<null | HTMLElement>(null);
   const [urlImportScope, setUrlImportScope] = useState<string | null>(null);
   const [publicLinks, setPublicLinks] = useState<{ scope: string; keys: string[] } | null>(null);
-  useEffect(() => { setUrlImportScope(null); setPublicLinks(null); }, [viewKey]);
   const [syncDestination, setSyncDestination] = useState<string | null>(null);
   const [versionHistory, setVersionHistory] = useState<{ viewKey: string; key: string } | null>(null);
-  useEffect(() => { setVersionHistory(null); }, [viewKey]);
   const [crossCopy, setCrossCopy] = useState<{ viewKey: string; items: ClipboardItem[] } | null>(null);
-  useEffect(() => { setCrossCopy(null); }, [viewKey]);
-  useEffect(() => { setSyncDestination(null); }, [viewKey]);
 
   // Create Folder State
   const [createFolderOpen, setCreateFolderOpen] = useState(false);
@@ -363,29 +368,9 @@ function BucketContent() {
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const displayError = useCallback((msg: string, details?: string) => {
-    toast.error(msg, details);
-  }, []);
-
-  // Helper for success toast with optional navigation
-  const displaySuccess = useCallback((msg: string, path?: string) => {
-    toast.success(msg, undefined, path ? {
-        label: 'View',
-        onClick: () => {
-            // Add tab first if needed, but simple push works as tab store will auto-detect path if configured
-            // Or just router.push
-            router.push(path);
-        }
-    } : undefined);
-  }, [router]);
-
   const breadcrumbs = useMemo(() => {
     const parts = prefix.split('/').filter(Boolean);
-    let path = '';
-    return parts.map((part) => {
-      path += part + '/';
-      return { name: part, path: path };
-    });
+    return parts.map((part, index) => ({ name: part, path: `${parts.slice(0, index + 1).join('/')}/` }));
   }, [prefix]);
 
   const { addRecent, addFavorite, removeFavorite, isFavorite } = useHistoryStore();
@@ -447,17 +432,6 @@ function BucketContent() {
   // Multi-select State
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
 
-  // Clear selection when navigating to a different folder
-  useEffect(() => {
-    setSelectedKeys(new Set());
-    setSelectedObject(null);
-    setPreviewOpen(false);
-    setPropertiesOpen(false);
-    setPermissionsOpen(false);
-    setPresignedUrlOpen(false);
-    setDeleteConfirmOpen(false);
-  }, [viewKey]);
-
   // Selection Handlers - memoized to prevent re-renders
   const handleSelect = useCallback((key: string, checked: boolean) => {
     setSelectedKeys(prev => {
@@ -466,7 +440,7 @@ function BucketContent() {
       else newSelected.delete(key);
       return newSelected;
     });
-  }, []);
+  }, [setSelectedKeys]);
 
   const handleSelectAll = useCallback((checked: boolean) => {
     if (!displayData) {
@@ -487,16 +461,18 @@ function BucketContent() {
       }
       return next;
     });
-  }, [displayData]);
+  }, [displayData, setSelectedKeys]);
 
-  const clearSelection = useCallback(() => setSelectedKeys(new Set()), []);
+  const clearSelection = useCallback(() => setSelectedKeys(new Set()), [setSelectedKeys]);
 
   // Clipboard State
   const { items: clipboardItems, mode: clipboardMode, copy, cut, clear: clearClipboard } = useClipboardStore();
 
   // Memoized clipboard handlers using refs to access latest state
   const selectedKeysRef = useRef(selectedKeys);
-  selectedKeysRef.current = selectedKeys;
+  useLayoutEffect(() => {
+    selectedKeysRef.current = selectedKeys;
+  }, [selectedKeys]);
 
   const handleCopy = useCallback(() => {
      const keys = selectedKeysRef.current;
@@ -593,10 +569,12 @@ function BucketContent() {
   // Keyboard Shortcuts - use refs to always get latest function
   useEffect(() => {
     searchSequenceRef.current += 1;
-    setSearchResults(null);
-    setIsSearching(false);
     return () => { searchSequenceRef.current += 1; };
   }, [searchQuery, viewKey]);
+  useOnChange([searchQuery, viewKey], () => {
+    setSearchResults(null);
+    setIsSearching(false);
+  });
 
   useEffect(() => {
     const isEditableTarget = (target: EventTarget | null) => {
@@ -938,11 +916,25 @@ function BucketContent() {
   const [renameValue, setRenameValue] = useState('');
   const [renameTarget, setRenameTarget] = useState<{ key: string; isFolder: boolean } | null>(null);
 
-  useEffect(() => {
+
+  // Nothing opened in a folder survives leaving it.
+  useOnChange([viewKey], () => {
+    setSelectedKeys(new Set());
+    setSelectedObject(null);
+    setPreviewOpen(false);
+    setPropertiesOpen(false);
+    setPermissionsOpen(false);
+    setPresignedUrlOpen(false);
+    setDeleteConfirmOpen(false);
+    setUrlImportScope(null);
+    setPublicLinks(null);
+    setVersionHistory(null);
+    setCrossCopy(null);
+    setSyncDestination(null);
     setRenameOpen(false);
     setRenameTarget(null);
     setRenameValue('');
-  }, [viewKey]);
+  });
 
   const handleRenamePrompt = () => {
     if (selectedObject) {
@@ -1037,16 +1029,33 @@ function BucketContent() {
         mt: 8
       }}>
         <StorageIcon sx={{ fontSize: 80, color: 'text.disabled' }} />
-        <Typography variant="h5" fontWeight={600} gutterBottom>
+        <Typography variant="h5" gutterBottom sx={{
+          fontWeight: 600
+        }}>
           {isAccessDenied ? 'Access Restricted' : 'Bucket Not Found'}
         </Typography>
-        <Typography color="text.secondary" variant="body1" sx={{ fontFamily: 'monospace', bgcolor: 'action.hover', p: 1, borderRadius: 1, maxWidth: '100%', overflow: 'auto' }}>
+        <Typography
+          variant="body1"
+          sx={{
+            color: "text.secondary",
+            fontFamily: 'monospace',
+            bgcolor: 'action.hover',
+            p: 1,
+            borderRadius: 1,
+            maxWidth: '100%',
+            overflow: 'auto'
+          }}>
           {initialError}
         </Typography>
 
         {isAccessDenied ? (
           <>
-            <Typography color="text.secondary" variant="body2" sx={{ mt: 1 }}>
+            <Typography
+              variant="body2"
+              sx={{
+                color: "text.secondary",
+                mt: 1
+              }}>
               Your AWS credentials may have limited access to this bucket.
             </Typography>
             <Alert severity="info" sx={{ mt: 2, textAlign: 'left', maxWidth: 600 }}>
@@ -1059,13 +1068,24 @@ function BucketContent() {
               <Typography variant="body2" component="div" sx={{ mt: 1, fontFamily: 'monospace', bgcolor: 'background.paper', p: 1, borderRadius: 1 }}>
                 s3://{bucketName}/your-prefix/
               </Typography>
-              <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
+              <Typography
+                variant="caption"
+                sx={{
+                  color: "text.secondary",
+                  mt: 1,
+                  display: 'block'
+                }}>
                 Example: s3://my-bucket/team-data/reports/
               </Typography>
             </Alert>
           </>
         ) : (
-          <Typography color="text.secondary" variant="body2" sx={{ mt: 1 }}>
+          <Typography
+            variant="body2"
+            sx={{
+              color: "text.secondary",
+              mt: 1
+            }}>
             This bucket may not exist, or you might not have permission to access it.
           </Typography>
         )}
@@ -1106,7 +1126,9 @@ function BucketContent() {
               underline="hover"
               color={!prefix ? 'text.primary' : 'inherit'}
               onClick={() => bucketName && handleNavigate('')}
-              fontWeight={!prefix ? 800 : 500}
+              sx={{
+                fontWeight: !prefix ? 800 : 500
+              }}
             >
               {bucketName}
             </Link>
@@ -1119,8 +1141,10 @@ function BucketContent() {
                   component="button"
                   underline={isLast ? 'none' : 'hover'}
                   color={isLast ? 'text.primary' : 'inherit'}
-                  fontWeight={isLast ? 700 : 400}
                   onClick={() => !isLast && handleNavigate(crumb.path)}
+                  sx={{
+                    fontWeight: isLast ? 700 : 400
+                  }}
                 >
                   {crumb.name}
                 </Link>
@@ -1153,37 +1177,44 @@ function BucketContent() {
              value={searchQuery}
              onChange={(e) => setSearchQuery(e.target.value)}
              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-             InputProps={{
-               startAdornment: (
-                 <InputAdornment position="start">
-                   <SearchIcon color="action" fontSize="small" />
-                 </InputAdornment>
-               ),
-               endAdornment: (
-                   <InputAdornment position="end">
-                     {searchQuery && (
-                         <IconButton size="small" onClick={() => {
-                           searchSequenceRef.current += 1;
-                           setSearchQuery('');
-                           setIsDeepSearch(false);
-                           setSearchResults(null);
-                           setIsSearching(false);
-                         }} edge="end">
-                           <CloseIcon fontSize="small" />
-                         </IconButton>
-                     )}
-                   </InputAdornment>
-               )
-             }}
-              sx={{ width: 300, bgcolor: 'background.paper' }}
+             sx={{ width: 300, bgcolor: 'background.paper' }}
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon color="action" fontSize="small" />
+                    </InputAdornment>
+                  ),
+                  endAdornment: (
+                      <InputAdornment position="end">
+                        {searchQuery && (
+                            <IconButton size="small" onClick={() => {
+                              searchSequenceRef.current += 1;
+                              setSearchQuery('');
+                              setIsDeepSearch(false);
+                              setSearchResults(null);
+                              setIsSearching(false);
+                            }} edge="end">
+                              <CloseIcon fontSize="small" />
+                            </IconButton>
+                        )}
+                      </InputAdornment>
+                  )
+                }
+              }}
            />
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, ml: 0.5 }}>
               <StyledCheckbox
                 aria-label="Deep search"
                 checked={isDeepSearch}
-                onChange={(e) => setIsDeepSearch(e.target.checked)}
+                onChange={(e) => {
+                  setIsDeepSearch(e.target.checked);
+                  if (searchQuery.trim()) handleSearch(e.target.checked);
+                }}
               />
-              <Typography variant="body2" color="text.secondary">Deep Search</Typography>
+              <Typography variant="body2" sx={{
+                color: "text.secondary"
+              }}>Deep Search</Typography>
             </Box>
 
         {selectedKeys.size > 0 ? (
@@ -1260,7 +1291,9 @@ function BucketContent() {
                 <ListItemIcon><FolderIcon fontSize="small" /></ListItemIcon>
                 Folder
             </MenuItem>
-            <MenuItem disabled={!activeProfileId} onClick={() => { setUploadMenuAnchor(null); setUrlImportScope(viewKey); }}><ListItemIcon><LinkIcon fontSize="small" /></ListItemIcon>Import from URLs</MenuItem>
+            <MenuItem disabled={!activeProfileId} onClick={() => { setUploadMenuAnchor(null); setUrlImportScope(viewKey); }}><ListItemIcon><LinkIcon sx={{
+              fontSize: "small"
+            }} /></ListItemIcon>Import from URLs</MenuItem>
             <MenuItem onClick={() => { setUploadMenuAnchor(null); setSyncDestination(`${activeProfileId}:${bucketName}:${prefix}`); }} disabled={!activeProfileId}>
                 <ListItemIcon><FolderIcon fontSize="small" /></ListItemIcon>
                 Sync local folder...
@@ -1324,10 +1357,6 @@ function BucketContent() {
         </Tooltip>
         </Box>
       </Box>
-
-
-
-
 
       {/* Content - List or Grid view */}
       {viewMode === 'grid' && (
@@ -1488,7 +1517,9 @@ function BucketContent() {
            Properties
         </MenuItem>
         {!selectedObject?.isFolder && <MenuItem onClick={() => { if (selectedObject) setVersionHistory({ viewKey, key: selectedObject.key }); handleMenuClose(); }}><ListItemIcon><HistoryIcon fontSize="small" /></ListItemIcon>Version history</MenuItem>}
-        {!selectedObject?.isFolder && <MenuItem onClick={() => { if (selectedObject) setPublicLinks({ scope: viewKey, keys: [selectedObject.key] }); handleMenuClose(); }}><ListItemIcon><LinkIcon fontSize="small" /></ListItemIcon>Copy public URL</MenuItem>}
+        {!selectedObject?.isFolder && <MenuItem onClick={() => { if (selectedObject) setPublicLinks({ scope: viewKey, keys: [selectedObject.key] }); handleMenuClose(); }}><ListItemIcon><LinkIcon sx={{
+          fontSize: "small"
+        }} /></ListItemIcon>Copy public URL</MenuItem>}
         <MenuItem onClick={handlePermissionsOpen}>
            <ListItemIcon><LockIcon fontSize="small" /></ListItemIcon>
            Permissions
@@ -1528,7 +1559,9 @@ function BucketContent() {
             }
             handleMenuClose();
           }}>
-            <ListItemIcon><LinkIcon fontSize="small" /></ListItemIcon>
+            <ListItemIcon><LinkIcon sx={{
+              fontSize: "small"
+            }} /></ListItemIcon>
             Get Presigned URL
           </MenuItem>
         )}
@@ -1565,7 +1598,9 @@ function BucketContent() {
           }
           handleMenuClose();
         }}>
-          <ListItemIcon><LinkIcon fontSize="small" /></ListItemIcon>
+          <ListItemIcon><LinkIcon sx={{
+            fontSize: "small"
+          }} /></ListItemIcon>
           Copy S3 URI
         </MenuItem>
         <Divider />
@@ -1606,7 +1641,9 @@ function BucketContent() {
                 : ""
             }
             sx={{ mt: 1 }}
-            inputProps={{ autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false }}
+            slotProps={{
+              htmlInput: { autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false }
+            }}
           />
         </DialogContent>
         <DialogActions>

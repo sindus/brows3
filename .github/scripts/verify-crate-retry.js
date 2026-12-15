@@ -5,7 +5,6 @@ const { createHash } = require('node:crypto');
 
 const targets = [
   ['macos-latest', 'aarch64-apple-darwin'],
-  ['macos-15-intel', 'x86_64-apple-darwin'],
   ['ubuntu-22.04', 'x86_64-unknown-linux-gnu'],
   ['ubuntu-22.04-arm', 'aarch64-unknown-linux-gnu'],
   ['windows-2022', 'x86_64-pc-windows-msvc'],

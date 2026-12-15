@@ -38,7 +38,6 @@ if (update.version !== version) {
 
 const expectedPlatforms = new Map([
   ['darwin-aarch64', `Brows3_${version}_aarch64.app.tar.gz`],
-  ['darwin-x86_64', `Brows3_${version}_x64.app.tar.gz`],
   ['linux-x86_64', `Brows3_${version}_amd64.AppImage`],
   ['linux-aarch64', `Brows3_${version}_aarch64.AppImage`],
   ['windows-x86_64', `Brows3_${version}_x64-setup.exe`],

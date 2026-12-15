@@ -175,10 +175,14 @@ export default function UploadsPage() {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <UploadIcon color="primary" sx={{ fontSize: 40 }} />
           <Box>
-            <Typography variant="h4" fontWeight={700}>
+            <Typography variant="h4" sx={{
+              fontWeight: 700
+            }}>
               Uploads
             </Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{
+              color: "text.secondary"
+            }}>
               {stats.activeCount > 0 
                 ? `${stats.activeCount} active • ${formatBytes(stats.processedBytes)} / ${formatBytes(stats.totalBytes)}`
                 : `${uploads.length} total uploads`}
@@ -201,16 +205,18 @@ export default function UploadsPage() {
         </Box>
       </Box>
 
-
-
       {/* Uploads Table */}
       {uploads.length === 0 ? (
         <Paper sx={{ p: 6, textAlign: 'center', flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
           <UploadIcon sx={{ fontSize: 80, color: 'text.disabled', mb: 2 }} />
-          <Typography variant="h6" color="text.secondary" gutterBottom>
+          <Typography variant="h6" gutterBottom sx={{
+            color: "text.secondary"
+          }}>
             No uploads yet
           </Typography>
-          <Typography variant="body2" color="text.disabled">
+          <Typography variant="body2" sx={{
+            color: "text.disabled"
+          }}>
             Upload files to your S3 buckets and they will appear here
           </Typography>
         </Paper>
@@ -270,7 +276,7 @@ export default function UploadsPage() {
           </Table>
         </TableContainer>
       )}
-      
+
       {(stats.failedCount > 0 || stats.cancelledCount > 0) && (
          <Typography variant="caption" color="error" sx={{ mt: 1 }}>
            <strong>{stats.failedCount}</strong> failed
@@ -298,88 +304,121 @@ function SingleRow({ job, isNested = false }: { job: TransferJob; isNested?: boo
     };
 
     return (
-        <TableRow sx={{ '&:last-child td, &:last-child th': { border: 0 }, bgcolor: isNested ? 'action.hover' : 'inherit' }}>
-            <TableCell component="th" scope="row" sx={{ pl: isNested ? 1.5 : 0.5 }}>
-                <Box sx={{ overflow: 'hidden' }}>
-                    <Tooltip title={job.key.split('/').pop() || ''}>
-                        <Typography variant="body2" noWrap sx={{ fontWeight: 500 }}>{job.key.split('/').pop()}</Typography>
-                    </Tooltip>
-                    {!isNested && <Typography variant="caption" color="text.secondary" noWrap display="block">{job.bucket}</Typography>}
-                    {job.phase && job.status === 'InProgress' && <Typography variant="caption" color="text.secondary" display="block">{job.phase}</Typography>}
-                    {job.status === 'InProgress' && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontVariantNumeric: 'tabular-nums' }}>{formatTransferSpeed(transferSpeed(job))}</Typography>}
-                    {status.detail && <Typography variant="caption" color="error" display="block" sx={{ overflowWrap: 'anywhere', maxWidth: 360 }}>{status.detail}</Typography>}
+      <TableRow sx={{ '&:last-child td, &:last-child th': { border: 0 }, bgcolor: isNested ? 'action.hover' : 'inherit' }}>
+        <TableCell component="th" scope="row" sx={{ pl: isNested ? 1.5 : 0.5 }}>
+            <Box sx={{ overflow: 'hidden' }}>
+                <Tooltip title={job.key.split('/').pop() || ''}>
+                    <Typography variant="body2" noWrap sx={{ fontWeight: 500 }}>{job.key.split('/').pop()}</Typography>
+                </Tooltip>
+                {!isNested && <Typography
+                  variant="caption"
+                  noWrap
+                  sx={{
+                    color: "text.secondary",
+                    display: "block"
+                  }}>{job.bucket}</Typography>}
+                {job.phase && job.status === 'InProgress' && <Typography
+                  variant="caption"
+                  sx={{
+                    color: "text.secondary",
+                    display: "block"
+                  }}>{job.phase}</Typography>}
+                {job.status === 'InProgress' && <Typography
+                  variant="caption"
+                  sx={{
+                    color: "text.secondary",
+                    display: 'block',
+                    fontVariantNumeric: 'tabular-nums'
+                  }}>{formatTransferSpeed(transferSpeed(job))}</Typography>}
+                {status.detail && <Typography
+                  variant="caption"
+                  color="error"
+                  sx={{
+                    display: "block",
+                    overflowWrap: 'anywhere',
+                    maxWidth: 360
+                  }}>{status.detail}</Typography>}
+            </Box>
+        </TableCell>
+        <TableCell>
+             <Tooltip title={status.detail || ''}>
+                 <Chip
+                    icon={status.icon}
+                    label={status.label}
+                    size="small"
+                    color={status.color}
+                    variant="outlined"
+                    sx={{ borderRadius: 1, height: 24 }}
+                />
+             </Tooltip>
+        </TableCell>
+        <TableCell>{formatBytes(displayBytes)}</TableCell>
+        <TableCell>
+             <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                <Box sx={{ flex: 1, minWidth: 0, mr: 0.5 }}>
+                    <LinearProgress variant={job.url_import && !job.total_bytes && job.status === 'InProgress' ? 'indeterminate' : 'determinate'} value={progress} color={toProgressColor(status.color)} sx={{ height: 4, borderRadius: 1 }} />
                 </Box>
-            </TableCell>
-            <TableCell>
-                 <Tooltip title={status.detail || ''}>
-                     <Chip
-                        icon={status.icon}
-                        label={status.label}
-                        size="small"
-                        color={status.color}
-                        variant="outlined"
-                        sx={{ borderRadius: 1, height: 24 }}
-                    />
-                 </Tooltip>
-            </TableCell>
-            <TableCell>{formatBytes(displayBytes)}</TableCell>
-            <TableCell>
-                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    <Box sx={{ flex: 1, minWidth: 0, mr: 0.5 }}>
-                        <LinearProgress variant={job.url_import && !job.total_bytes && job.status === 'InProgress' ? 'indeterminate' : 'determinate'} value={progress} color={toProgressColor(status.color)} sx={{ height: 4, borderRadius: 1 }} />
-                    </Box>
-                    <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>{job.url_import && !job.total_bytes && !isCompleted ? 'Unknown' : `${Math.round(progress)}%`}</Typography>
-                </Box>
-            </TableCell>
-            <TableCell sx={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{job.status === 'InProgress' ? formatTransferSpeed(transferSpeed(job)) : '-'}</TableCell>
-            <TableCell>
-                <Typography variant="caption" sx={{ display: 'block', lineHeight: 1.2 }}>
-                   {new Date(job.created_at).toLocaleDateString()}
-                   <br/>
-                   <Box component="span" color="text.secondary">{new Date(job.created_at).toLocaleTimeString()}</Box>
-                </Typography>
-            </TableCell>
-            <TableCell>
-                <Typography variant="caption" sx={{ display: 'block', lineHeight: 1.2 }}>
-                   {job.finished_at ? (
-                       <>
-                           {new Date(job.finished_at).toLocaleDateString()}
-                           <br/>
-                           <Box component="span" color="text.secondary">{new Date(job.finished_at).toLocaleTimeString()}</Box>
-                       </>
-                   ) : '—'}
-                </Typography>
-            </TableCell>
-             <TableCell>
-                <Typography variant="caption" sx={{ fontFamily: 'monospace' }}>
-                   {job.finished_at ? formatDuration(job.finished_at - job.created_at) : '—'}
-                </Typography>
-             </TableCell>
-             
-            {/* 8. Actions */}
-            <TableCell align="right">
-                <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0, flexWrap: 'wrap' }}>
-                    {/* Retry Button */}
-                    <Tooltip title={((typeof job.status === 'object' && 'Failed' in job.status) || job.status === 'Cancelled') ? "Retry" : ""}>
-                        <span>
-                            <IconButton 
-                                onClick={handleRetry} 
-                                aria-label="Retry upload"
-                                size="small" 
-                                color="primary"
-                                disabled={retrying || !((typeof job.status === 'object' && 'Failed' in job.status) || job.status === 'Cancelled')}
-                            >
-                                <ReplayIcon fontSize="small" />
-                            </IconButton>
-                        </span>
-                    </Tooltip>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    color: "text.secondary",
+                    whiteSpace: 'nowrap'
+                  }}>{job.url_import && !job.total_bytes && !isCompleted ? 'Unknown' : `${Math.round(progress)}%`}</Typography>
+            </Box>
+        </TableCell>
+        <TableCell sx={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{job.status === 'InProgress' ? formatTransferSpeed(transferSpeed(job)) : '-'}</TableCell>
+        <TableCell>
+            <Typography variant="caption" sx={{ display: 'block', lineHeight: 1.2 }}>
+               {new Date(job.created_at).toLocaleDateString()}
+               <br/>
+               <Box component="span" sx={{
+                 color: "text.secondary"
+               }}>{new Date(job.created_at).toLocaleTimeString()}</Box>
+            </Typography>
+        </TableCell>
+        <TableCell>
+            <Typography variant="caption" sx={{ display: 'block', lineHeight: 1.2 }}>
+               {job.finished_at ? (
+                   <>
+                       {new Date(job.finished_at).toLocaleDateString()}
+                       <br/>
+                       <Box component="span" sx={{
+                         color: "text.secondary"
+                       }}>{new Date(job.finished_at).toLocaleTimeString()}</Box>
+                   </>
+               ) : '—'}
+            </Typography>
+        </TableCell>
+        <TableCell>
+           <Typography variant="caption" sx={{ fontFamily: 'monospace' }}>
+              {job.finished_at ? formatDuration(job.finished_at - job.created_at) : '—'}
+           </Typography>
+        </TableCell>
 
-                    {/* Cancel Button */}
-                    <CancelTransferButton job={job} />
-                    <UrlImportActions job={job} />
-                </Box>
-            </TableCell>
-        </TableRow>
+        {/* 8. Actions */}
+        <TableCell align="right">
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0, flexWrap: 'wrap' }}>
+                {/* Retry Button */}
+                <Tooltip title={((typeof job.status === 'object' && 'Failed' in job.status) || job.status === 'Cancelled') ? "Retry" : ""}>
+                    <span>
+                        <IconButton 
+                            onClick={handleRetry} 
+                            aria-label="Retry upload"
+                            size="small" 
+                            color="primary"
+                            disabled={retrying || !((typeof job.status === 'object' && 'Failed' in job.status) || job.status === 'Cancelled')}
+                        >
+                            <ReplayIcon fontSize="small" />
+                        </IconButton>
+                    </span>
+                </Tooltip>
+
+                {/* Cancel Button */}
+                <CancelTransferButton job={job} />
+                <UrlImportActions job={job} />
+            </Box>
+        </TableCell>
+      </TableRow>
     );
 }
 
@@ -434,70 +473,77 @@ function GroupRow({ group }: { group: TransferGroupRow }) {
     }
     
     return (
-        <>
-            <TableRow sx={{ '& > *': { borderBottom: 'unset' } }} hover onClick={() => setOpen(!open)} style={{ cursor: 'pointer' }}>
-                <TableCell component="th" scope="row">
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                         <IconButton
-                            aria-label="expand row"
-                            size="small"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                setOpen(!open);
-                            }}
-                            sx={{ mr: 0.5, p: 0.5, flexShrink: 0 }}
-                        >
-                            {open ? <KeyboardArrowUpIcon fontSize="small" /> : <KeyboardArrowDownIcon fontSize="small" />}
-                        </IconButton>
-                        <FolderOpenIcon color="action" sx={{ mr: 0.5, fontSize: 20, flexShrink: 0 }} />
-                        <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-                             <Typography variant="body2" title={group.name} noWrap sx={{ fontWeight: 600 }}>
-                                {group.name ? group.name.replace('s3://', '') : 'Group'}
-                             </Typography>
-                             <Typography variant="caption" color="text.secondary">
-                                {items.length} files
-                             </Typography>
-                        </Box>
-                    </Box>
-                </TableCell>
-                <TableCell>
-                    <Chip
-                        label={statusLabel}
+      <>
+        <TableRow sx={{ '& > *': { borderBottom: 'unset' } }} hover onClick={() => setOpen(!open)} style={{ cursor: 'pointer' }}>
+            <TableCell component="th" scope="row">
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                     <IconButton
+                        aria-label="expand row"
                         size="small"
-                        color={statusColor}
-                        variant="outlined"
-                        sx={{ borderRadius: 1, height: 24 }}
-                    />
-                </TableCell>
-
-                {/* 3. Size */}
-                <TableCell>{formatBytes(totalBytes)}</TableCell>
-
-                {/* 4. Progress */}
-                <TableCell>
-                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Box sx={{ flex: 1, minWidth: 0 }}>
-                            <LinearProgress variant="determinate" value={progress} color={toProgressColor(statusColor)} sx={{ height: 6, borderRadius: 1 }} />
-                        </Box>
-                        <Typography variant="caption" color="text.secondary" sx={{ flexShrink: 0 }}>{Math.round(progress)}%</Typography>
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            setOpen(!open);
+                        }}
+                        sx={{ mr: 0.5, p: 0.5, flexShrink: 0 }}
+                    >
+                        {open ? <KeyboardArrowUpIcon fontSize="small" /> : <KeyboardArrowDownIcon fontSize="small" />}
+                    </IconButton>
+                    <FolderOpenIcon color="action" sx={{ mr: 0.5, fontSize: 20, flexShrink: 0 }} />
+                    <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                         <Typography variant="body2" title={group.name} noWrap sx={{ fontWeight: 600 }}>
+                            {group.name ? group.name.replace('s3://', '') : 'Group'}
+                         </Typography>
+                         <Typography variant="caption" sx={{
+                           color: "text.secondary"
+                         }}>
+                            {items.length} files
+                         </Typography>
                     </Box>
-                </TableCell>
-                
-                <TableCell sx={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{items.some(job => job.status === 'InProgress') ? formatTransferSpeed(totalTransferSpeed(items)) : '-'}</TableCell>
-                {/* 5. Started */}
-                <TableCell>{startDateStr}</TableCell>
-                {/* 6. Finished */}
-                <TableCell>{finishedDateStr}</TableCell>
-                {/* 7. Elapsed */}
-                <TableCell>{elapsedStr}</TableCell>
-                {/* 8. Actions */}
-                <TableCell></TableCell>
-            </TableRow>
+                </Box>
+            </TableCell>
+            <TableCell>
+                <Chip
+                    label={statusLabel}
+                    size="small"
+                    color={statusColor}
+                    variant="outlined"
+                    sx={{ borderRadius: 1, height: 24 }}
+                />
+            </TableCell>
+
+            {/* 3. Size */}
+            <TableCell>{formatBytes(totalBytes)}</TableCell>
+
+            {/* 4. Progress */}
+            <TableCell>
+                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <LinearProgress variant="determinate" value={progress} color={toProgressColor(statusColor)} sx={{ height: 6, borderRadius: 1 }} />
+                    </Box>
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        color: "text.secondary",
+                        flexShrink: 0
+                      }}>{Math.round(progress)}%</Typography>
+                </Box>
+            </TableCell>
             
-            {/* Flattened Children - No nested table! */}
-            {open && items.map((job) => (
-                <SingleRow key={job.id} job={job} isNested />
-            ))}
-        </>
+            <TableCell sx={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{items.some(job => job.status === 'InProgress') ? formatTransferSpeed(totalTransferSpeed(items)) : '-'}</TableCell>
+            {/* 5. Started */}
+            <TableCell>{startDateStr}</TableCell>
+            {/* 6. Finished */}
+            <TableCell>{finishedDateStr}</TableCell>
+            {/* 7. Elapsed */}
+            <TableCell>{elapsedStr}</TableCell>
+            {/* 8. Actions */}
+            <TableCell></TableCell>
+        </TableRow>
+
+        {/* Flattened Children - No nested table! */}
+        {open && items.map((job) => (
+            <SingleRow key={job.id} job={job} isNested />
+        ))}
+      </>
     );  
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ListObjectsResult, S3Object } from '@/lib/tauri';
 import { canObjectBePreviewed, getObjectName } from '@/lib/objectCapabilities';
 import { compareSortable, SortDirection, SortField } from '@/lib/objectSort';
@@ -15,15 +15,16 @@ export function usePreviewNavigation({ objects, field, direction, context, objec
 }) {
   const sequence = useMemo(() => previewObjects(objects, field, direction), [objects, field, direction]);
   const index = sequence.findIndex(o => o.key === objectKey);
-  const latest = useRef({ context, objectKey, open });
-  if (latest.current.context !== context || latest.current.objectKey !== objectKey || latest.current.open !== open) latest.current = { context, objectKey, open };
+  // One object per (context, file, open state): a navigation that started on another one is stale.
+  const identity = useMemo(() => ({ context, objectKey, open }), [context, objectKey, open]);
+  const latest = useRef(identity);
   const lock = useRef<object | null>(null);
   const [busy, setBusy] = useState<object | null>(null);
   const [error, setError] = useState<{ identity: object; message: string } | null>(null);
-  useEffect(() => {
-    latest.current = { ...latest.current, open };
-    return () => { latest.current = { ...latest.current, open: false }; };
-  }, [open]);
+  useLayoutEffect(() => {
+    latest.current = identity;
+    return () => { latest.current = { ...identity, open: false }; };
+  }, [identity]);
   async function navigate(step: 'prev' | 'next') {
     if (lock.current === latest.current || !open || index < 0) return;
     const identity = latest.current;
@@ -60,5 +61,5 @@ export function usePreviewNavigation({ objects, field, direction, context, objec
     } catch (e) { if (current()) report(String(e)); }
     finally { if (lock.current === identity) { lock.current = null; if (current()) setBusy(null); } }
   }
-  return { index, total: sequence.length, previous: index > 0, next: index >= 0 && (index < sequence.length - 1 || hasMore), busy: busy === latest.current, error: error?.identity === latest.current ? error.message : '', navigate };
+  return { index, total: sequence.length, previous: index > 0, next: index >= 0 && (index < sequence.length - 1 || hasMore), busy: busy === identity, error: error?.identity === identity ? error.message : '', navigate };
 }

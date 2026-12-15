@@ -172,8 +172,6 @@ jobs:
         include:
           - platform: "macos-latest" # for Apple Silicon
             args: "--target aarch64-apple-darwin --bundles app,dmg"
-          - platform: "macos-latest" # for Intel
-            args: "--target x86_64-apple-darwin --bundles app,dmg"
           - platform: "ubuntu-22.04" # for Linux
             args: ""
           - platform: "ubuntu-22.04-arm" # for Linux ARM64
@@ -200,7 +198,7 @@ jobs:
         uses: dtolnay/rust-toolchain@1.97.1
         with:
           # Those targets are only used on macos-latest
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin' || '' }}
 
       - name: install dependencies (ubuntu only)
         if: startsWith(matrix.platform, 'ubuntu-')
@@ -258,18 +256,6 @@ jobs:
           unzip -j ffmpeg-macos-arm64.zip ffmpeg -d src-tauri/binaries/
           mv src-tauri/binaries/ffmpeg src-tauri/binaries/brows3-ffmpeg-aarch64-apple-darwin
           chmod +x src-tauri/binaries/brows3-ffmpeg-aarch64-apple-darwin
-
-      - name: Download ffmpeg sidecar (macOS x64)
-        if: matrix.platform == 'macos-latest' && contains(matrix.args, 'x86_64')
-        run: |
-          mkdir -p src-tauri/binaries
-          # evermeet.cx removed its download API; fetch the pinned release file instead.
-          curl -fL --retry 3 --connect-timeout 30 --max-time 300 \
-            "https://evermeet.cx/ffmpeg/ffmpeg-9.0.2.zip" -o ffmpeg-macos.zip
-          echo "4acc0be580f9b2788029eb7bd4d645ff87968911b0a62aeeb3940d42d54558d5  ffmpeg-macos.zip" | shasum -a 256 -c -
-          unzip -j ffmpeg-macos.zip ffmpeg -d src-tauri/binaries/
-          mv src-tauri/binaries/ffmpeg src-tauri/binaries/brows3-ffmpeg-x86_64-apple-darwin
-          chmod +x src-tauri/binaries/brows3-ffmpeg-x86_64-apple-darwin
 
       - name: Download ffmpeg sidecar (Windows)
         if: startsWith(matrix.platform, 'windows-')
@@ -378,8 +364,6 @@ jobs:
           ARCH=""
           if [[ "${{ matrix.args }}" == *"aarch64-apple-darwin"* ]]; then
             ARCH="aarch64"
-          elif [[ "${{ matrix.args }}" == *"x86_64-apple-darwin"* ]]; then
-            ARCH="x64"
           else
             echo "::error::Unknown macOS target in matrix args: ${{ matrix.args }}"
             exit 1
@@ -602,9 +586,6 @@ jobs:
           # macOS Apple Silicon (aarch64) - matches Brows3_aarch64.app.tar.gz
           add_platform "darwin-aarch64" "_aarch64\\.app\\.tar\\.gz$" "_aarch64\\.app\\.tar\\.gz\\.sig$"
           
-          # macOS Intel (x64) - matches Brows3_x64.app.tar.gz  
-          add_platform "darwin-x86_64" "_x64\\.app\\.tar\\.gz$" "_x64\\.app\\.tar\\.gz\\.sig$"
-          
           # Linux (AppImage) - matches Brows3_<version>_amd64.AppImage
           add_platform "linux-x86_64" "_amd64\\.AppImage$" "_amd64\\.AppImage\\.sig$"
 
@@ -622,8 +603,8 @@ jobs:
           # Check if we have any platforms
           PLATFORM_COUNT=$(echo "$PLATFORMS" | jq 'keys | length')
           
-          if [ "$PLATFORM_COUNT" -ne "7" ]; then
-            echo "::error::Expected 7 signed updater platforms, but generated $PLATFORM_COUNT."
+          if [ "$PLATFORM_COUNT" -ne "6" ]; then
+            echo "::error::Expected 6 signed updater platforms, but generated $PLATFORM_COUNT."
             exit 1
           else
             echo "Successfully added all $PLATFORM_COUNT platforms to update manifest"

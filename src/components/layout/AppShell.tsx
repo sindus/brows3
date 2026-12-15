@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect, Suspense } from 'react';
+import { useOnChange } from '@/hooks/useOnChange';
 import {
   AppBar,
   Box,
@@ -72,6 +73,14 @@ export default function AppShell({ children }: AppShellProps) {
     preloadMonaco();
   }, []);
   
+  // A temporary drawer that opens and closes at once never ends its transition, and leaves the
+  // whole page aria-hidden: it must not open before the effect below has closed it.
+  const [drawerArmed, setDrawerArmed] = useState(false);
+  useOnChange([isMobile, sidebarOpen], () => {
+    if (!isMobile) setDrawerArmed(false);
+    else if (!sidebarOpen) setDrawerArmed(true);
+  });
+
   // Close drawer on mobile when navigating
   useEffect(() => {
     if (isMobile) {
@@ -211,7 +220,7 @@ export default function AppShell({ children }: AppShellProps) {
         <Drawer
           id="sidebar-navigation"
           variant={isMobile ? 'temporary' : 'permanent'}
-          open={isMobile ? sidebarOpen : true}
+          open={isMobile ? drawerArmed && sidebarOpen : true}
           onClose={() => setSidebarOpen(false)}
           sx={{
             width: isMobile ? (sidebarOpen ? drawerWidth : 0) : drawerWidth,
@@ -297,7 +306,13 @@ export default function AppShell({ children }: AppShellProps) {
                   <Typography variant="h4" sx={{ fontWeight: 800, mb: 1.5, letterSpacing: '-0.02em' }}>
                     Welcome to Brows3
                   </Typography>
-                  <Typography variant="body1" color="text.secondary" sx={{ mb: 4, lineHeight: 1.6 }}>
+                  <Typography
+                    variant="body1"
+                    sx={{
+                      color: "text.secondary",
+                      mb: 4,
+                      lineHeight: 1.6
+                    }}>
                     Your ultimate S3 browser. To get started, you&apos;ll need to connect an AWS account or S3-compatible storage.
                   </Typography>
                   <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center' }}>
@@ -326,6 +341,6 @@ export default function AppShell({ children }: AppShellProps) {
         <TransferPanel />
       </Box>
     </Box>
-  </ThemeProvider>
+    </ThemeProvider>
   );
 }

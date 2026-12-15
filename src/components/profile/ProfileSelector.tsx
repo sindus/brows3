@@ -92,7 +92,11 @@ export default function ProfileSelector() {
           displayEmpty
           renderValue={(selected) => {
             if (!selected) {
-              return <Typography variant="body2" color="text.secondary">Select Profile</Typography>;
+              return (
+                <Typography variant="body2" sx={{
+                  color: "text.secondary"
+                }}>Select Profile</Typography>
+              );
             }
             const profile = profiles.find((p) => p.id === selected);
             return (
@@ -130,9 +134,9 @@ export default function ProfileSelector() {
           </MenuItem>
         </Select>
       </FormControl>
-      
+
       {isLoading && <CircularProgress size={16} sx={{ ml: 1 }} />}
-      
+
       <ProfileDialog 
         open={dialogOpen} 
         onClose={handleDialogClose}

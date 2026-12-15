@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useOnChange } from '@/hooks/useOnChange';
 import { 
   Box, 
   Typography, 
@@ -28,7 +29,7 @@ import {
   DeleteSweep as ClearIcon,
   MonitorHeart as MonitorIcon,
   CheckCircle as SuccessIcon,
-  ErrorOutline as ErrorIcon,
+  ErrorOutlined as ErrorIcon,
   Info as InfoIcon,
   ContentCopy as CopyIcon,
 } from '@mui/icons-material';
@@ -73,7 +74,7 @@ export default function SettingsPage() {
   const [bandwidthError, setBandwidthError] = useState('');
   const bandwidthValue = Number(bandwidth);
   const validBandwidth = /^\d+$/.test(bandwidth) && Number.isSafeInteger(bandwidthValue) && (bandwidthValue === 0 || (bandwidthValue >= 64 && bandwidthValue <= 1048576));
-  useEffect(() => { setBandwidth(String(transferBandwidthKiB)); }, [transferBandwidthKiB]);
+  useOnChange([transferBandwidthKiB], () => setBandwidth(String(transferBandwidthKiB)));
   async function applyBandwidth() {
     if (!validBandwidth || savingBandwidth) return;
     setSavingBandwidth(true); setBandwidthError('');
@@ -87,8 +88,10 @@ export default function SettingsPage() {
   
   useEffect(() => {
     if (!isTauri()) {
-      setVersion('Web');
-      setAppDataDir('Desktop app only');
+      void Promise.resolve().then(() => {
+        setVersion('Web');
+        setAppDataDir('Desktop app only');
+      });
       return;
     }
 
@@ -113,13 +116,8 @@ export default function SettingsPage() {
       .catch(() => setLogFileInfo(null));
   }, []);
 
-  useEffect(() => {
-    setPendingTransferConcurrency(maxConcurrentTransfers);
-  }, [maxConcurrentTransfers]);
-
-  useEffect(() => {
-    setPendingPreviewLimit(maxTextPreviewSizeMb);
-  }, [maxTextPreviewSizeMb]);
+  useOnChange([maxConcurrentTransfers], () => setPendingTransferConcurrency(maxConcurrentTransfers));
+  useOnChange([maxTextPreviewSizeMb], () => setPendingPreviewLimit(maxTextPreviewSizeMb));
 
   const handleClearCache = async () => {
     try {
@@ -176,7 +174,9 @@ export default function SettingsPage() {
       {/* Appearance Section */}
       <Paper variant="outlined" sx={{ mb: 3 }}>
         <Box sx={{ p: 2, bgcolor: 'action.hover', borderBottom: 1, borderColor: 'divider' }}>
-          <Typography variant="subtitle1" fontWeight={600}>Appearance</Typography>
+          <Typography variant="subtitle1" sx={{
+            fontWeight: 600
+          }}>Appearance</Typography>
         </Box>
         <List>
           <ListItem>
@@ -206,7 +206,9 @@ export default function SettingsPage() {
       {/* Defaults Section */}
       <Paper variant="outlined" sx={{ mb: 3 }}>
         <Box sx={{ p: 2, bgcolor: 'action.hover', borderBottom: 1, borderColor: 'divider' }}>
-          <Typography variant="subtitle1" fontWeight={600}>Defaults</Typography>
+          <Typography variant="subtitle1" sx={{
+            fontWeight: 600
+          }}>Defaults</Typography>
         </Box>
         <List>
           <ListItem>
@@ -229,7 +231,9 @@ export default function SettingsPage() {
 
       <Paper variant="outlined" sx={{ mb: 3 }}>
         <Box sx={{ p: 2, bgcolor: 'action.hover', borderBottom: 1, borderColor: 'divider' }}>
-          <Typography variant="subtitle1" fontWeight={600}>Performance & Behavior</Typography>
+          <Typography variant="subtitle1" sx={{
+            fontWeight: 600
+          }}>Performance & Behavior</Typography>
         </Box>
         <List>
           <ListItem divider>
@@ -259,7 +263,9 @@ export default function SettingsPage() {
           <ListItem divider sx={{ flexDirection: 'column', alignItems: 'stretch', gap: 1 }}>
             <ListItemText primary="Bandwidth per transfer" secondary="Limits each newly queued upload or download, including sync, cross-profile copy and restore. Existing jobs keep their limit. Concurrent jobs each get this allowance; this is not a total app limit." />
             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
-              <TextField label="Limit (KiB/s)" size="small" value={bandwidth} disabled={savingBandwidth} onChange={e => { setBandwidth(e.target.value); setBandwidthError(''); }} inputProps={{ inputMode: 'numeric' }} error={!validBandwidth} helperText="0 is unlimited. Otherwise 64 to 1,048,576 KiB/s." sx={{ flex: 1 }} />
+              <TextField label="Limit (KiB/s)" size="small" value={bandwidth} disabled={savingBandwidth} onChange={e => { setBandwidth(e.target.value); setBandwidthError(''); }} error={!validBandwidth} helperText="0 is unlimited. Otherwise 64 to 1,048,576 KiB/s." sx={{ flex: 1 }} slotProps={{
+                htmlInput: { inputMode: 'numeric' }
+              }} />
               <Button size="small" variant="outlined" sx={{ borderRadius: '999px', color: 'text.primary', mt: 0.5 }} disabled={!validBandwidth || savingBandwidth || bandwidthValue === transferBandwidthKiB} onClick={applyBandwidth}>{savingBandwidth ? 'Saving...' : 'Apply'}</Button>
             </Box>
             {bandwidthError && <Alert severity="error">{bandwidthError}</Alert>}
@@ -311,7 +317,9 @@ export default function SettingsPage() {
       {/* Data & Storage Section */}
       <Paper variant="outlined" sx={{ mb: 3 }}>
         <Box sx={{ p: 2, bgcolor: 'action.hover', borderBottom: 1, borderColor: 'divider' }}>
-          <Typography variant="subtitle1" fontWeight={600}>Data & Storage</Typography>
+          <Typography variant="subtitle1" sx={{
+            fontWeight: 600
+          }}>Data & Storage</Typography>
         </Box>
         <List>
           <ListItem>
@@ -321,9 +329,11 @@ export default function SettingsPage() {
             <ListItemText 
               primary="App Data Location" 
               secondary={appDataDir}
-              secondaryTypographyProps={{ 
-                component: 'code', 
-                sx: { fontSize: '0.75rem', bgcolor: 'action.hover', px: 1, py: 0.5, borderRadius: 1, display: 'inline-block', mt: 0.5 } 
+              slotProps={{
+                secondary: { 
+                  component: 'code', 
+                  sx: { fontSize: '0.75rem', bgcolor: 'action.hover', px: 1, py: 0.5, borderRadius: 1, display: 'inline-block', mt: 0.5 } 
+                }
               }}
             />
           </ListItem>
@@ -335,9 +345,11 @@ export default function SettingsPage() {
             <ListItemText
               primary="Diagnostic Log File"
               secondary={logFileInfo?.log_file_path || (isTauri() ? 'Unavailable' : 'Desktop app only')}
-              secondaryTypographyProps={{
-                component: 'code',
-                sx: { fontSize: '0.75rem', bgcolor: 'action.hover', px: 1, py: 0.5, borderRadius: 1, display: 'inline-block', mt: 0.5, maxWidth: '100%', overflowWrap: 'anywhere' }
+              slotProps={{
+                secondary: {
+                  component: 'code',
+                  sx: { fontSize: '0.75rem', bgcolor: 'action.hover', px: 1, py: 0.5, borderRadius: 1, display: 'inline-block', mt: 0.5, maxWidth: '100%', overflowWrap: 'anywhere' }
+                }
               }}
             />
             <ListItemSecondaryAction sx={{ display: 'flex', gap: 1 }}>
@@ -362,9 +374,11 @@ export default function SettingsPage() {
                 <ListItemText
                   primary="Last Panic Log"
                   secondary={logFileInfo.panic_log_path}
-                  secondaryTypographyProps={{
-                    component: 'code',
-                    sx: { fontSize: '0.75rem', bgcolor: 'action.hover', px: 1, py: 0.5, borderRadius: 1, display: 'inline-block', mt: 0.5, maxWidth: '100%', overflowWrap: 'anywhere' }
+                  slotProps={{
+                    secondary: {
+                      component: 'code',
+                      sx: { fontSize: '0.75rem', bgcolor: 'action.hover', px: 1, py: 0.5, borderRadius: 1, display: 'inline-block', mt: 0.5, maxWidth: '100%', overflowWrap: 'anywhere' }
+                    }
                   }}
                 />
               </ListItem>
@@ -394,7 +408,9 @@ export default function SettingsPage() {
       <Paper variant="outlined" sx={{ mb: 3 }}>
         <Box sx={{ p: 2, bgcolor: 'action.hover', borderBottom: 1, borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1 }}>
           <ThumbnailIcon color="primary" fontSize="small" />
-          <Typography variant="subtitle1" fontWeight={600}>Thumbnail Cache</Typography>
+          <Typography variant="subtitle1" sx={{
+            fontWeight: 600
+          }}>Thumbnail Cache</Typography>
         </Box>
         <List>
           {/* Usage */}
@@ -470,7 +486,9 @@ export default function SettingsPage() {
       {/* Updates Section */}
       <Paper variant="outlined" sx={{ mb: 3 }}>
         <Box sx={{ p: 2, bgcolor: 'action.hover', borderBottom: 1, borderColor: 'divider' }}>
-          <Typography variant="subtitle1" fontWeight={600}>Updates</Typography>
+          <Typography variant="subtitle1" sx={{
+            fontWeight: 600
+          }}>Updates</Typography>
         </Box>
         <List>
           <ListItem>
@@ -507,63 +525,73 @@ function SystemMonitor() {
   
   return (
     <Paper variant="outlined">
-        <Box sx={{ p: 2, bgcolor: 'action.hover', borderBottom: 1, borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <MonitorIcon color="primary" />
-            <Typography variant="subtitle1" fontWeight={600}>System Monitor</Typography>
-          </Box>
-          <Button size="small" onClick={clearLogs} startIcon={<ClearIcon />}>Clear Logs</Button>
+      <Box sx={{ p: 2, bgcolor: 'action.hover', borderBottom: 1, borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <MonitorIcon color="primary" />
+          <Typography variant="subtitle1" sx={{
+            fontWeight: 600
+          }}>System Monitor</Typography>
         </Box>
-        
-        <Box sx={{ p: 2, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
-            <Paper variant="outlined" sx={{ p: 2, textAlign: 'center' }}>
-                <Typography variant="h4" color="primary">{metrics.totalRequests}</Typography>
-                <Typography variant="caption" color="text.secondary">Total Requests</Typography>
-            </Paper>
-            <Paper variant="outlined" sx={{ p: 2, textAlign: 'center' }}>
-                <Typography variant="h4" color={metrics.failedRequests > 0 ? "error" : "text.secondary"}>
-                    {metrics.failedRequests}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">Failed Requests</Typography>
-            </Paper>
-        </Box>
+        <Button size="small" onClick={clearLogs} startIcon={<ClearIcon />}>Clear Logs</Button>
+      </Box>
 
-        <Box sx={{ maxHeight: 300, overflow: 'auto', borderTop: 1, borderColor: 'divider' }}>
-            {logs.length === 0 ? (
-                <Typography sx={{ p: 4, textAlign: 'center', color: 'text.secondary' }}>No logs yet</Typography>
-            ) : (
-                <List dense>
-                    {logs.map((log) => (
-                        <ListItem key={log.id} divider>
-                            <ListItemIcon sx={{ minWidth: 36 }}>
-                                {log.type === 'error' ? <ErrorIcon color="error" fontSize="small" /> : 
-                                 log.type === 'success' ? <SuccessIcon color="success" fontSize="small" /> :
-                                 <InfoIcon color="info" fontSize="small" />}
-                            </ListItemIcon>
-                            <ListItemText 
-                                primary={
-                                    <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                        <Typography variant="body2" component="span" sx={{ fontFamily: 'monospace' }}>{log.message}</Typography>
-                                        <Typography variant="caption" color="text.secondary">
-                                            {new Date(log.timestamp).toLocaleTimeString()}
-                                        </Typography>
-                                    </Box>
-                                }
-                                secondary={log.details}
-                                secondaryTypographyProps={{ 
+      <Box sx={{ p: 2, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+          <Paper variant="outlined" sx={{ p: 2, textAlign: 'center' }}>
+              <Typography variant="h4" color="primary">{metrics.totalRequests}</Typography>
+              <Typography variant="caption" sx={{
+                color: "text.secondary"
+              }}>Total Requests</Typography>
+          </Paper>
+          <Paper variant="outlined" sx={{ p: 2, textAlign: 'center' }}>
+              <Typography variant="h4" color={metrics.failedRequests > 0 ? "error" : "text.secondary"}>
+                  {metrics.failedRequests}
+              </Typography>
+              <Typography variant="caption" sx={{
+                color: "text.secondary"
+              }}>Failed Requests</Typography>
+          </Paper>
+      </Box>
+
+      <Box sx={{ maxHeight: 300, overflow: 'auto', borderTop: 1, borderColor: 'divider' }}>
+          {logs.length === 0 ? (
+              <Typography sx={{ p: 4, textAlign: 'center', color: 'text.secondary' }}>No logs yet</Typography>
+          ) : (
+              <List dense>
+                  {logs.map((log) => (
+                      <ListItem key={log.id} divider>
+                          <ListItemIcon sx={{ minWidth: 36 }}>
+                              {log.type === 'error' ? <ErrorIcon color="error" fontSize="small" /> : 
+                               log.type === 'success' ? <SuccessIcon color="success" fontSize="small" /> :
+                               <InfoIcon color="info" fontSize="small" />}
+                          </ListItemIcon>
+                          <ListItemText 
+                              primary={
+                                  <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                                      <Typography variant="body2" component="span" sx={{ fontFamily: 'monospace' }}>{log.message}</Typography>
+                                      <Typography variant="caption" sx={{
+                                        color: "text.secondary"
+                                      }}>
+                                          {new Date(log.timestamp).toLocaleTimeString()}
+                                      </Typography>
+                                  </Box>
+                              }
+                              secondary={log.details}
+                              slotProps={{
+                                secondary: { 
                                     sx: { 
                                         color: 'error.main', 
                                         fontFamily: 'monospace', 
                                         fontSize: '0.75rem',
                                         mt: 0.5 
                                     } 
-                                }}
-                            />
-                        </ListItem>
-                    ))}
-                </List>
-            )}
-        </Box>
+                                }
+                              }}
+                          />
+                      </ListItem>
+                  ))}
+              </List>
+          )}
+      </Box>
     </Paper>
   );
 }

@@ -17,6 +17,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useOnChange } from '@/hooks/useOnChange';
 import { BaseDialog } from '../common/BaseDialog';
 import { ObjectCannedAcl, ObjectPermissions, operationsApi } from '@/lib/tauri';
 import { toast } from '@/store/toastStore';
@@ -78,13 +79,17 @@ export default function PermissionsDialog({
     }
   }, [bucketName, bucketRegion, objectKey, isFolder]);
 
+  useOnChange([open, bucketName, bucketRegion, objectKey, isFolder], () => {
+    setPermissions(null);
+    setError(null);
+    setSelectedAcl('');
+    setLoading(open && !!bucketName && !!objectKey);
+  });
+
   useEffect(() => {
     if (open && bucketName && objectKey) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- starting the fetch shows the loading state at once
       fetchPermissions();
-    } else {
-      setPermissions(null);
-      setError(null);
-      setSelectedAcl('');
     }
     return () => { requestIdRef.current += 1; };
   }, [open, bucketName, objectKey, fetchPermissions]);
@@ -126,7 +131,9 @@ export default function PermissionsDialog({
       {loading ? (
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', p: 4, gap: 2 }}>
           <CircularProgress size={32} />
-          <Typography variant="body2" color="text.secondary">Loading permissions...</Typography>
+          <Typography variant="body2" sx={{
+            color: "text.secondary"
+          }}>Loading permissions...</Typography>
         </Box>
       ) : (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -147,7 +154,9 @@ export default function PermissionsDialog({
               )}
 
               <Box>
-                <Typography variant="subtitle2" color="text.secondary">Owner</Typography>
+                <Typography variant="subtitle2" sx={{
+                  color: "text.secondary"
+                }}>Owner</Typography>
                 <Typography variant="body2" sx={{ fontWeight: 700, wordBreak: 'break-all' }}>
                   {permissions.owner_display_name || permissions.owner_id || 'Unknown'}
                 </Typography>

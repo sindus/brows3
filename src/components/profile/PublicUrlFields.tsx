@@ -22,21 +22,27 @@ export function publicUrlSettings(form: PublicUrlForm): PublicUrlSettings {
   return { base_url: base, include_bucket: form.includeBucket, bucket_overrides: overrides };
 }
 export default function PublicUrlFields({ value, onChange }: { value: PublicUrlForm; onChange: (value: PublicUrlForm) => void }) {
-  return <Accordion disableGutters elevation={0} sx={{ bgcolor: 'transparent', '&:before': { display: 'none' } }}>
-    <AccordionSummary expandIcon={<ExpandMore />}><Typography variant="body2" fontWeight={600}>Public URLs and CDN (optional)</Typography></AccordionSummary>
-    <AccordionDetails sx={{ px: 0 }}>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-        <Typography variant="body2" color="text.secondary">Used only when copying public links. This does not make files public or change S3 permissions. Leave blank to use the S3 endpoint.</Typography>
-        <TextField size="small" fullWidth label="Public / CDN base URL" placeholder="https://cdn.example.com/assets" value={value.base} onChange={e => onChange({ ...value, base: e.target.value })} />
-        <FormControlLabel control={<Checkbox size="small" checked={value.includeBucket} onChange={(_, checked) => onChange({ ...value, includeBucket: checked })} />} label="Append the bucket name before the file path" />
-        <Typography variant="body2">Bucket overrides point directly to that bucket&apos;s public root.</Typography>
-        {value.overrides.map((row, index) => <Box key={index} sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1 }}>
-          <TextField size="small" label={`Bucket ${index + 1}`} value={row.bucket} sx={{ flex: '1 1 140px' }} onChange={e => onChange({ ...value, overrides: value.overrides.map((v, i) => i === index ? { ...v, bucket: e.target.value } : v) })} />
-          <TextField size="small" label={`Public root ${index + 1}`} value={row.url} sx={{ flex: '2 1 230px' }} onChange={e => onChange({ ...value, overrides: value.overrides.map((v, i) => i === index ? { ...v, url: e.target.value } : v) })} />
-          <IconButton size="small" aria-label={`Remove bucket override ${index + 1}`} onClick={() => onChange({ ...value, overrides: value.overrides.filter((_, i) => i !== index) })}><Close fontSize="small" /></IconButton>
-        </Box>)}
-        <Button size="small" sx={[urlActionStyles, { alignSelf: 'flex-start' }]} disabled={value.overrides.length >= 100} onClick={() => onChange({ ...value, overrides: [...value.overrides, { bucket: '', url: '' }] })}>Add bucket override</Button>
-      </Box>
-    </AccordionDetails>
-  </Accordion>;
+  return (
+    <Accordion disableGutters elevation={0} sx={{ bgcolor: 'transparent', '&:before': { display: 'none' } }}>
+      <AccordionSummary expandIcon={<ExpandMore />}><Typography variant="body2" sx={{
+        fontWeight: 600
+      }}>Public URLs and CDN (optional)</Typography></AccordionSummary>
+      <AccordionDetails sx={{ px: 0 }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+          <Typography variant="body2" sx={{
+            color: "text.secondary"
+          }}>Used only when copying public links. This does not make files public or change S3 permissions. Leave blank to use the S3 endpoint.</Typography>
+          <TextField size="small" fullWidth label="Public / CDN base URL" placeholder="https://cdn.example.com/assets" value={value.base} onChange={e => onChange({ ...value, base: e.target.value })} />
+          <FormControlLabel control={<Checkbox size="small" checked={value.includeBucket} onChange={(_, checked) => onChange({ ...value, includeBucket: checked })} />} label="Append the bucket name before the file path" />
+          <Typography variant="body2">Bucket overrides point directly to that bucket&apos;s public root.</Typography>
+          {value.overrides.map((row, index) => <Box key={index} sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1 }}>
+            <TextField size="small" label={`Bucket ${index + 1}`} value={row.bucket} sx={{ flex: '1 1 140px' }} onChange={e => onChange({ ...value, overrides: value.overrides.map((v, i) => i === index ? { ...v, bucket: e.target.value } : v) })} />
+            <TextField size="small" label={`Public root ${index + 1}`} value={row.url} sx={{ flex: '2 1 230px' }} onChange={e => onChange({ ...value, overrides: value.overrides.map((v, i) => i === index ? { ...v, url: e.target.value } : v) })} />
+            <IconButton size="small" aria-label={`Remove bucket override ${index + 1}`} onClick={() => onChange({ ...value, overrides: value.overrides.filter((_, i) => i !== index) })}><Close fontSize="small" /></IconButton>
+          </Box>)}
+          <Button size="small" sx={[urlActionStyles, { alignSelf: 'flex-start' }]} disabled={value.overrides.length >= 100} onClick={() => onChange({ ...value, overrides: [...value.overrides, { bucket: '', url: '' }] })}>Add bucket override</Button>
+        </Box>
+      </AccordionDetails>
+    </Accordion>
+  );
 }

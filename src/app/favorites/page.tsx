@@ -64,10 +64,14 @@ export default function FavoritesPage() {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <StarIcon color="primary" sx={{ fontSize: 40 }} />
           <Box>
-            <Typography variant="h4" fontWeight={700}>
+            <Typography variant="h4" sx={{
+              fontWeight: 700
+            }}>
               Favorites
             </Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{
+              color: "text.secondary"
+            }}>
               Your starred buckets, files and folders
             </Typography>
           </Box>
@@ -88,10 +92,14 @@ export default function FavoritesPage() {
       {visibleFavorites.length === 0 ? (
         <Paper sx={{ p: 6, textAlign: 'center' }}>
           <StarBorderIcon sx={{ fontSize: 60, color: 'text.disabled', mb: 2 }} />
-          <Typography variant="h6" color="text.secondary" gutterBottom>
+          <Typography variant="h6" gutterBottom sx={{
+            color: "text.secondary"
+          }}>
             No favorites yet
           </Typography>
-          <Typography variant="body2" color="text.disabled">
+          <Typography variant="body2" sx={{
+            color: "text.disabled"
+          }}>
             Star buckets, files and folders to add them here
           </Typography>
         </Paper>
@@ -130,13 +138,15 @@ export default function FavoritesPage() {
                   <ListItemText
                     primary={item.name}
                     secondary={`${item.bucket} / ${item.key}`}
-                    primaryTypographyProps={{ fontWeight: 500 }}
-                    secondaryTypographyProps={{ 
-                      noWrap: true, 
-                      sx: { maxWidth: 400 },
-                      title: `${item.bucket}/${item.key}`,
-                    }}
-                  />
+                    slotProps={{
+                      primary: { sx: { fontWeight: 500 } },
+
+                      secondary: { 
+                        noWrap: true, 
+                        sx: { maxWidth: 400 },
+                        title: `${item.bucket}/${item.key}`,
+                      }
+                    }} />
                 </ListItemButton>
               </ListItem>
             ))}

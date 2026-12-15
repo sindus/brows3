@@ -136,12 +136,14 @@ export default function Sidebar() {
                   </ListItemIcon>
                   <ListItemText 
                       primary={item.label} 
-                      primaryTypographyProps={{ 
-                        variant: 'body2', 
-                        fontWeight: (item.path === '/' 
-                          ? (pathname === '/' && !searchParams.get('view'))
-                          : (pathname + (searchParams.toString() ? `?${searchParams.toString()}` : '') === item.path || pathname === item.path)) 
-                          ? 700 : 500
+                      slotProps={{
+                        primary: { 
+                          variant: 'body2', 
+                          sx: { fontWeight: (item.path === '/' 
+                            ? (pathname === '/' && !searchParams.get('view'))
+                            : (pathname + (searchParams.toString() ? `?${searchParams.toString()}` : '') === item.path || pathname === item.path)) 
+                            ? 700 : 500 }
+                        }
                       }} 
                   />
                 </ListItemButton>
@@ -196,11 +198,13 @@ export default function Sidebar() {
                     </ListItemIcon>
                     <ListItemText 
                       primary={bucket.name} 
-                      primaryTypographyProps={{ 
-                          variant: 'body2', 
-                          noWrap: true,
-                          title: bucket.name,
-                          fontWeight: (pathname === '/bucket' && activeBucketName === bucket.name) ? 700 : 500
+                      slotProps={{
+                        primary: { 
+                            variant: 'body2', 
+                            noWrap: true,
+                            title: bucket.name,
+                            sx: { fontWeight: (pathname === '/bucket' && activeBucketName === bucket.name) ? 700 : 500 }
+                        }
                       }} 
                     />
                   </ListItemButton>
@@ -231,7 +235,7 @@ export default function Sidebar() {
           </List>
         </Box>
       </Box>
-      
+
       {/* Settings & About at bottom (always enabled) */}
       <Box sx={{ flexShrink: 0, pb: 4 }}>
         <Divider sx={{ mx: 2, mb: 1 }} />
@@ -245,7 +249,9 @@ export default function Sidebar() {
               <ListItemIcon sx={{ minWidth: 32 }}>
                 <SettingsIcon fontSize="small" />
               </ListItemIcon>
-              <ListItemText primary="Settings" primaryTypographyProps={{ variant: 'body2', fontWeight: 600 }} />
+              <ListItemText primary="Settings" slotProps={{
+                primary: { variant: 'body2', sx: { fontWeight: 600 } }
+              }} />
             </ListItemButton>
           </ListItem>
           <ListItem disablePadding>
@@ -253,12 +259,14 @@ export default function Sidebar() {
               <ListItemIcon sx={{ minWidth: 32 }}>
                 <InfoIcon fontSize="small" />
               </ListItemIcon>
-              <ListItemText primary="About" primaryTypographyProps={{ variant: 'body2', fontWeight: 600 }} />
+              <ListItemText primary="About" slotProps={{
+                primary: { variant: 'body2', sx: { fontWeight: 600 } }
+              }} />
             </ListItemButton>
           </ListItem>
         </List>
       </Box>
-      
+
       <AboutDialog open={aboutOpen} onClose={() => setAboutOpen(false)} />
     </Box>
   );

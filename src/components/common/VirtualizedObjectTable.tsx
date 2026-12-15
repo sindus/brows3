@@ -455,7 +455,9 @@ export const VirtualizedObjectTable = memo(function VirtualizedObjectTable({
                 <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
                   <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
                     <CircularProgress size={32} />
-                    <Typography variant="caption" color="text.secondary">Loading...</Typography>
+                    <Typography variant="caption" sx={{
+                      color: "text.secondary"
+                    }}>Loading...</Typography>
                   </Box>
                 </TableCell>
               </TableRow>
@@ -467,7 +469,9 @@ export const VirtualizedObjectTable = memo(function VirtualizedObjectTable({
             <TableBody>
               <TableRow>
                 <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
-                  <Typography color="text.secondary">{onEndReached ? 'More results are available. Load the next page.' : 'Empty folder'}</Typography>
+                  <Typography sx={{
+                    color: "text.secondary"
+                  }}>{onEndReached ? 'More results are available. Load the next page.' : 'Empty folder'}</Typography>
                 </TableCell>
               </TableRow>
             </TableBody>
@@ -499,27 +503,52 @@ export const VirtualizedObjectTable = memo(function VirtualizedObjectTable({
         justifyContent: 'space-between',
         minHeight: 32
       }}>
-        <Stack direction="row" spacing={3} alignItems="center">
+        <Stack direction="row" spacing={3} sx={{
+          alignItems: "center"
+        }}>
           <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Box component="span" fontWeight={700} color="text.primary">{rows.length.toLocaleString()}</Box>
-            <Box component="span" color="text.secondary">items visible</Box>
+            <Box
+              component="span"
+              sx={{
+                fontWeight: 700,
+                color: "text.primary"
+              }}>{rows.length.toLocaleString()}</Box>
+            <Box component="span" sx={{
+              color: "text.secondary"
+            }}>items visible</Box>
           </Typography>
 
           <Divider orientation="vertical" flexItem sx={{ height: 12, my: 'auto' }} />
 
           <Stack direction="row" spacing={1.5}>
             <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-              <Box component="span" fontWeight={600} color="text.secondary">{folders.length.toLocaleString()}</Box>
-              <Box component="span" color="text.secondary">folders</Box>
+              <Box
+                component="span"
+                sx={{
+                  fontWeight: 600,
+                  color: "text.secondary"
+                }}>{folders.length.toLocaleString()}</Box>
+              <Box component="span" sx={{
+                color: "text.secondary"
+              }}>folders</Box>
             </Typography>
             <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-              <Box component="span" fontWeight={600} color="text.secondary">{objects.length.toLocaleString()}</Box>
-              <Box component="span" color="text.secondary">files</Box>
+              <Box
+                component="span"
+                sx={{
+                  fontWeight: 600,
+                  color: "text.secondary"
+                }}>{objects.length.toLocaleString()}</Box>
+              <Box component="span" sx={{
+                color: "text.secondary"
+              }}>files</Box>
             </Typography>
           </Stack>
         </Stack>
 
-        <Stack direction="row" spacing={2} alignItems="center">
+        <Stack direction="row" spacing={2} sx={{
+          alignItems: "center"
+        }}>
           {onEndReached && (
             <Button size="small" onClick={onEndReached} disabled={isLoadingMore || isLoading}>
               {isLoadingMore ? 'Loading more...' : 'Load more'}

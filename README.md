@@ -204,7 +204,7 @@ Download the latest version from the [Releases](https://github.com/sindus/brows3
 
 | Platform | Installer Type |
 | :--- | :--- |
-| **macOS** | `.dmg` (Apple Silicon/Intel), `.app.tar.gz` updater archives |
+| **macOS** | `.dmg` (Apple Silicon only), `.app.tar.gz` updater archives |
 | **Windows** | `.msi`, `.exe`, portable `.zip` |
 | **Linux** | `.deb`, `.AppImage` for Intel/AMD 64-bit (x86_64/amd64) and ARM64 |
 | **Linux 32-bit (experimental)** | `.deb` for Intel/AMD x86 (i686, Debian package architecture `i386`) |

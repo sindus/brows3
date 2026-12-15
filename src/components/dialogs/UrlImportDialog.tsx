@@ -51,56 +51,73 @@ export default function UrlImportDialog({ bucket, region, prefix, profileId, onC
     } catch (e) { if (alive.current) setError(String(e)); }
     finally { pending.current = false; if (alive.current) setBusy(false); }
   }
-  return <><BaseDialog open title={initialPath ? 'Replace import source' : 'Import from URLs'} maxWidth="md" onClose={close} closeDisabled={busy || reading} actions={<>
-    <Button size="small" sx={pill} disabled={busy || reading} onClick={close}>Cancel</Button>
-    <Button size="small" sx={pill} variant="contained" onClick={submit} disabled={busy || reading || !!text.trim() || !rows.length || errors.some(Boolean) || activeProfile !== profileId}>{busy ? 'Queueing...' : 'Import files'}</Button>
-  </>}>
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-      <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>Destination: s3://{bucket}/{prefix}{initialPath || ''}</Typography>
-      <Typography variant="body2" color="text.secondary">Files pass through this computer using temporary disk space. URLs and headers are kept only for this session. Public internet sources only.</Typography>
-      <TextField label="Source URLs" multiline minRows={3} maxRows={6} fullWidth value={text} onChange={e => setText(e.target.value)} disabled={busy || reading} helperText="One URL per line. Add links to review before importing. No S3 permissions are changed." />
-      <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-        <Button size="small" sx={pill} variant="outlined" disabled={busy || reading || !text.trim()} onClick={() => { try { add(text, 'text'); } catch (e) { setError(String(e)); } }}>Add links</Button>
-        <Button size="small" sx={pill} disabled={busy || reading} onClick={() => input.current?.click()}>Import CSV / JSON</Button>
-        <input ref={input} type="file" accept=".csv,.json" aria-label="Import URL file" style={{ display: 'none' }} onChange={async e => {
-          const file = e.target.files?.[0]; e.target.value = ''; if (!file) return;
-          setReading(true);
-          try { if (file.size > MAX_MANIFEST_BYTES) throw new Error('Import file exceeds 2 MiB.'); if (!/\.(csv|json)$/i.test(file.name)) throw new Error('Choose a CSV or JSON file.'); const content = await file.text(); if (alive.current) add(content, file.name.toLowerCase().endsWith('.csv') ? 'csv' : 'json'); }
-          catch (e) { if (alive.current) setError(String(e)); }
-          finally { if (alive.current) setReading(false); }
-        }} />
-        {reading && <CircularProgress size={16} />}
-      </Box>
-      <Typography variant="caption" color="text.secondary">CSV requires a url column. JSON accepts an array of URLs or objects. Optional fields: path, replace, headers, sha256, max_bytes, max_attempts. Up to {MAX_URL_IMPORTS} files / 2 MiB.</Typography>
-      {rows.length > 0 && <>
-        <Typography variant="body2" fontWeight={600}>{rows.length} files to review</Typography>
-        {rows.slice((page - 1) * 10, page * 10).map(row => {
-          const rowError = errors[rows.indexOf(row)];
-          let host = 'Invalid URL'; try { host = new URL(row.entry.url).host; } catch { /* validated below */ }
-          return <Box key={row.id} sx={{ borderBottom: '1px solid', borderColor: 'divider', pb: 1.5, minWidth: 0 }}>
-            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-              <TextField fullWidth size="small" label="Destination filename / path" value={row.entry.path} disabled={busy || !!initialPath} onChange={e => update(row.id, { path: e.target.value })} />
-              <IconButton size="small" aria-label={`Configure ${row.entry.path || 'file'}`} aria-expanded={row.expanded} disabled={busy} onClick={() => setRows(current => current.map(r => r.id === row.id ? { ...r, expanded: !r.expanded } : r))}>{row.expanded ? <ExpandLess /> : <ExpandMore />}</IconButton>
-              <IconButton size="small" aria-label={`Remove ${row.entry.path || 'file'} from import`} disabled={busy} onClick={() => { setRows(current => current.filter(r => r.id !== row.id)); setPage(1); }}><Close fontSize="small" /></IconButton>
-            </Box>
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: .5, overflowWrap: 'anywhere' }}>{host} · {row.entry.replace ? 'Replace only if destination is unchanged' : 'Do not replace existing files'}</Typography>
-            {row.expanded && <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mt: 1.5 }}>
-              <TextField size="small" label="Source URL" type="password" autoComplete="off" fullWidth value={row.entry.url} disabled={busy} onChange={e => update(row.id, { url: e.target.value })} helperText="Hidden to protect signed URL tokens. Paste a fresh URL here if it expires." />
-              <FormControlLabel control={<Checkbox size="small" disabled={busy} checked={row.entry.replace} onChange={(_, checked) => update(row.id, { replace: checked })} />} label="Allow replacement of this destination file" />
-              <TextField size="small" label="Maximum download size (GiB)" type="number" value={Number.isFinite(row.entry.max_bytes) ? row.entry.max_bytes / 1024 ** 3 : ''} disabled={busy} onChange={e => update(row.id, { max_bytes: Math.round(Number(e.target.value) * 1024 ** 3) })} helperText={`Default ${DEFAULT_URL_LIMIT / 1024 ** 3} GiB. Adjust for large files. Requires available temporary disk space.`} />
-              <TextField size="small" label="Expected SHA-256 (optional)" value={row.entry.sha256 || ''} disabled={busy} onChange={e => update(row.id, { sha256: e.target.value || null })} />
-              <TextField size="small" label="Download attempts" type="number" value={row.entry.max_attempts} disabled={busy} onChange={e => update(row.id, { max_attempts: Number(e.target.value) })} helperText="1 to 5 attempts, including the first. Only temporary download failures retry automatically." />
-              <TextField size="small" label="Source headers (JSON, optional)" multiline minRows={2} value={row.headerText} disabled={busy} autoComplete="off" onChange={e => setRows(current => current.map(r => r.id === row.id ? { ...r, headerText: e.target.value } : r))} helperText='Example: {"Authorization":"Bearer token"}. Headers are not forwarded to another origin on redirects.' />
-            </Box>}
-            {rowError && <Alert severity="error" sx={{ mt: 1 }}>{rowError}</Alert>}
-          </Box>;
-        })}
-        {rows.length > 10 && <Pagination size="small" count={Math.ceil(rows.length / 10)} page={page} onChange={(_, value) => setPage(value)} />}
-      </>}
-      {rows.some(r => r.entry.replace) && <Alert severity="warning">You have allowed replacement for some files. Those files will be replaced only if their destination ETag still matches the queue-time check.</Alert>}
-      {busy && <Typography role="status" variant="body2">Checking replacement destinations and queueing imports...</Typography>}
-      {activeProfile !== profileId && <Alert severity="warning">Switch back to this transfer&apos;s connection before importing.</Alert>}
-      {error && <Alert severity="error">{error}</Alert>}
-    </Box>
-  </BaseDialog><ConfirmDialog open={discard} title="Discard import draft?" message="These URLs have not been queued. Discard the draft or keep reviewing." confirmLabel="Discard draft" cancelLabel="Keep reviewing" onClose={() => setDiscard(false)} onConfirm={onClose} /></>;
+  return (
+    <><BaseDialog open title={initialPath ? 'Replace import source' : 'Import from URLs'} maxWidth="md" onClose={close} closeDisabled={busy || reading} actions={<>
+                                                                                                                    <Button size="small" sx={pill} disabled={busy || reading} onClick={close}>Cancel</Button>
+                                                                                                                    <Button size="small" sx={pill} variant="contained" onClick={submit} disabled={busy || reading || !!text.trim() || !rows.length || errors.some(Boolean) || activeProfile !== profileId}>{busy ? 'Queueing...' : 'Import files'}</Button>
+                                                                                                                  </>}>
+                                                                                                                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+                                                                                                                      <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>Destination: s3://{bucket}/{prefix}{initialPath || ''}</Typography>
+                                                                                                                      <Typography variant="body2" sx={{
+                                                                                                                        color: "text.secondary"
+                                                                                                                      }}>Files pass through this computer using temporary disk space. URLs and headers are kept only for this session. Public internet sources only.</Typography>
+                                                                                                                      <TextField label="Source URLs" multiline minRows={3} maxRows={6} fullWidth value={text} onChange={e => setText(e.target.value)} disabled={busy || reading} helperText="One URL per line. Add links to review before importing. No S3 permissions are changed." />
+                                                                                                                      <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
+                                                                                                                        <Button size="small" sx={pill} variant="outlined" disabled={busy || reading || !text.trim()} onClick={() => { try { add(text, 'text'); } catch (e) { setError(String(e)); } }}>Add links</Button>
+                                                                                                                        <Button size="small" sx={pill} disabled={busy || reading} onClick={() => input.current?.click()}>Import CSV / JSON</Button>
+                                                                                                                        <input ref={input} type="file" accept=".csv,.json" aria-label="Import URL file" style={{ display: 'none' }} onChange={async e => {
+                                                                                                                          const file = e.target.files?.[0]; e.target.value = ''; if (!file) return;
+                                                                                                                          setReading(true);
+                                                                                                                          try { if (file.size > MAX_MANIFEST_BYTES) throw new Error('Import file exceeds 2 MiB.'); if (!/\.(csv|json)$/i.test(file.name)) throw new Error('Choose a CSV or JSON file.'); const content = await file.text(); if (alive.current) add(content, file.name.toLowerCase().endsWith('.csv') ? 'csv' : 'json'); }
+                                                                                                                          catch (e) { if (alive.current) setError(String(e)); }
+                                                                                                                          finally { if (alive.current) setReading(false); }
+                                                                                                                        }} />
+                                                                                                                        {reading && <CircularProgress size={16} />}
+                                                                                                                      </Box>
+                                                                                                                      <Typography variant="caption" sx={{
+                                                                                                                        color: "text.secondary"
+                                                                                                                      }}>CSV requires a url column. JSON accepts an array of URLs or objects. Optional fields: path, replace, headers, sha256, max_bytes, max_attempts. Up to {MAX_URL_IMPORTS} files / 2 MiB.</Typography>
+                                                                                                                      {rows.length > 0 && <>
+                                                                                                                        <Typography variant="body2" sx={{
+                                                                                                                          fontWeight: 600
+                                                                                                                        }}>{rows.length} files to review</Typography>
+                                                                                                                        {rows.slice((page - 1) * 10, page * 10).map(row => {
+                                                                                                                          const rowError = errors[rows.indexOf(row)];
+                                                                                                                          let host = 'Invalid URL'; try { host = new URL(row.entry.url).host; } catch { /* validated below */ }
+                                                                                                                          return (
+                                                                                                                            <Box key={row.id} sx={{ borderBottom: '1px solid', borderColor: 'divider', pb: 1.5, minWidth: 0 }}>
+                                                                                                                              <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+                                                                                                                                <TextField fullWidth size="small" label="Destination filename / path" value={row.entry.path} disabled={busy || !!initialPath} onChange={e => update(row.id, { path: e.target.value })} />
+                                                                                                                                <IconButton size="small" aria-label={`Configure ${row.entry.path || 'file'}`} aria-expanded={row.expanded} disabled={busy} onClick={() => setRows(current => current.map(r => r.id === row.id ? { ...r, expanded: !r.expanded } : r))}>{row.expanded ? <ExpandLess /> : <ExpandMore />}</IconButton>
+                                                                                                                                <IconButton size="small" aria-label={`Remove ${row.entry.path || 'file'} from import`} disabled={busy} onClick={() => { setRows(current => current.filter(r => r.id !== row.id)); setPage(1); }}><Close fontSize="small" /></IconButton>
+                                                                                                                              </Box>
+                                                                                                                              <Typography
+                                                                                                                                variant="caption"
+                                                                                                                                sx={{
+                                                                                                                                  color: "text.secondary",
+                                                                                                                                  display: 'block',
+                                                                                                                                  mt: .5,
+                                                                                                                                  overflowWrap: 'anywhere'
+                                                                                                                                }}>{host} · {row.entry.replace ? 'Replace only if destination is unchanged' : 'Do not replace existing files'}</Typography>
+                                                                                                                              {row.expanded && <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mt: 1.5 }}>
+                                                                                                                                <TextField size="small" label="Source URL" type="password" autoComplete="off" fullWidth value={row.entry.url} disabled={busy} onChange={e => update(row.id, { url: e.target.value })} helperText="Hidden to protect signed URL tokens. Paste a fresh URL here if it expires." />
+                                                                                                                                <FormControlLabel control={<Checkbox size="small" disabled={busy} checked={row.entry.replace} onChange={(_, checked) => update(row.id, { replace: checked })} />} label="Allow replacement of this destination file" />
+                                                                                                                                <TextField size="small" label="Maximum download size (GiB)" type="number" value={Number.isFinite(row.entry.max_bytes) ? row.entry.max_bytes / 1024 ** 3 : ''} disabled={busy} onChange={e => update(row.id, { max_bytes: Math.round(Number(e.target.value) * 1024 ** 3) })} helperText={`Default ${DEFAULT_URL_LIMIT / 1024 ** 3} GiB. Adjust for large files. Requires available temporary disk space.`} />
+                                                                                                                                <TextField size="small" label="Expected SHA-256 (optional)" value={row.entry.sha256 || ''} disabled={busy} onChange={e => update(row.id, { sha256: e.target.value || null })} />
+                                                                                                                                <TextField size="small" label="Download attempts" type="number" value={row.entry.max_attempts} disabled={busy} onChange={e => update(row.id, { max_attempts: Number(e.target.value) })} helperText="1 to 5 attempts, including the first. Only temporary download failures retry automatically." />
+                                                                                                                                <TextField size="small" label="Source headers (JSON, optional)" multiline minRows={2} value={row.headerText} disabled={busy} autoComplete="off" onChange={e => setRows(current => current.map(r => r.id === row.id ? { ...r, headerText: e.target.value } : r))} helperText='Example: {"Authorization":"Bearer token"}. Headers are not forwarded to another origin on redirects.' />
+                                                                                                                              </Box>}
+                                                                                                                              {rowError && <Alert severity="error" sx={{ mt: 1 }}>{rowError}</Alert>}
+                                                                                                                            </Box>
+                                                                                                                          );
+                                                                                                                        })}
+                                                                                                                        {rows.length > 10 && <Pagination size="small" count={Math.ceil(rows.length / 10)} page={page} onChange={(_, value) => setPage(value)} />}
+                                                                                                                      </>}
+                                                                                                                      {rows.some(r => r.entry.replace) && <Alert severity="warning">You have allowed replacement for some files. Those files will be replaced only if their destination ETag still matches the queue-time check.</Alert>}
+                                                                                                                      {busy && <Typography role="status" variant="body2">Checking replacement destinations and queueing imports...</Typography>}
+                                                                                                                      {activeProfile !== profileId && <Alert severity="warning">Switch back to this transfer&apos;s connection before importing.</Alert>}
+                                                                                                                      {error && <Alert severity="error">{error}</Alert>}
+                                                                                                                    </Box>
+                                                                                                                  </BaseDialog><ConfirmDialog open={discard} title="Discard import draft?" message="These URLs have not been queued. Discard the draft or keep reviewing." confirmLabel="Discard draft" cancelLabel="Keep reviewing" onClose={() => setDiscard(false)} onConfirm={onClose} /></>
+  );
 }
