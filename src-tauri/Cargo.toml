@@ -1,6 +1,6 @@
 [package]
 name = "brows3"
-version = "0.7.1"
+version = "0.7.2"
 description = "Premium, Secure S3 Browser for macOS, Windows, and Linux."
 authors = ["Brows3 Team"]
 license = "MIT"
