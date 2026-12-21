@@ -143,6 +143,7 @@ export default function SettingsPage() {
       if (update) {
         toast.success('Update available', `Version ${update.version} is available. It will install automatically.`);
         await update.downloadAndInstall();
+        toast.success('Update installed: restart Brows3', 'Quit and reopen Brows3 to use the new version.');
       } else {
         toast.info('Up to date', 'You are running the latest version.');
       }

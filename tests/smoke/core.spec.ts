@@ -192,6 +192,13 @@ test('update checks keep the default manifest entry for other installs', async (
   expect(checks.every(call => call.args.target === undefined)).toBe(true);
 });
 
+test('an installed update asks for a restart', async ({ page, backend }) => {
+  backend.updateVersion = '99.0.0';
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Check Now', exact: true }).click();
+  await expect(page.getByText('Update installed: restart Brows3', { exact: true })).toBeVisible();
+});
+
 for (const transferType of ['Upload', 'Download'] as const) {
   test(`${transferType} failures show the provider message without hovering`, async ({ page, backend }) => {
     backend.transfers = [{ id: 'failed', profile_id: 'a', transfer_type: transferType, bucket: 'demo-bucket', bucket_region: 'us-east-1', key: 'failed.txt', local_path: '/virtual/failed.txt', total_bytes: 4, processed_bytes: 0, status: { Failed: 'AccessDenied: This key cannot write objects' }, created_at: Date.now() }];

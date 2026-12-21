@@ -14,6 +14,7 @@ export class DesktopBackend {
   emptyListingPages = 0;
   pageSize = 0;
   updaterTarget: string | null = null;
+  updateVersion: string | null = null;
   buckets = ['demo-bucket'];
   bucketPolicy: string | null = null;
   deleteBucketError = '';
@@ -70,7 +71,8 @@ export class DesktopBackend {
       case 'set_transfer_bandwidth':
       case 'plugin:event|emit':
       case 'plugin:clipboard-manager|write_text': return null;
-      case 'plugin:updater|check': return null;
+      case 'plugin:updater|check': return this.updateVersion && { rid: 1, currentVersion: packageJson.version, version: this.updateVersion, rawJson: {} };
+      case 'plugin:updater|download_and_install': return null;
       case 'list_buckets_with_regions':
       case 'list_buckets': return this.buckets.map(name => ({ name, region: 'us-east-1', creation_date: null, object_count: null, total_size: null, total_size_formatted: null }));
       case 'create_bucket':

@@ -1,4 +1,4 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// Manifest key for a Debian package installation.
 ///
@@ -10,6 +10,18 @@ fn deb_target(arch: &str) -> Option<String> {
     match arch {
         "x86_64" | "aarch64" => Some(format!("linux-{arch}-deb")),
         _ => None,
+    }
+}
+
+/// Linux appends " (deleted)" to the path of a running binary once an upgrade
+/// has replaced it; the package still owns the original path.
+fn installed_path(executable: &Path) -> PathBuf {
+    match executable
+        .to_str()
+        .and_then(|path| path.strip_suffix(" (deleted)"))
+    {
+        Some(path) => PathBuf::from(path),
+        None => executable.to_path_buf(),
     }
 }
 
@@ -40,7 +52,7 @@ async fn is_deb_installation(_executable: &Path) -> bool {
 /// Manifest key the updater must use, or `None` for the plugin's default key.
 #[tauri::command]
 pub async fn get_updater_target() -> Option<String> {
-    let executable = std::env::current_exe().ok()?;
+    let executable = installed_path(&std::env::current_exe().ok()?);
     if is_deb_installation(&executable).await {
         deb_target(std::env::consts::ARCH)
     } else {
@@ -62,6 +74,16 @@ mod tests {
     fn architectures_without_a_deb_use_the_default_key() {
         assert_eq!(deb_target("x86"), None);
         assert_eq!(deb_target("arm"), None);
+    }
+
+    #[test]
+    fn a_replaced_binary_keeps_its_installed_path() {
+        let installed = Path::new("/usr/bin/brows3");
+        assert_eq!(
+            installed_path(Path::new("/usr/bin/brows3 (deleted)")),
+            installed
+        );
+        assert_eq!(installed_path(installed), installed);
     }
 
     #[tokio::test]
